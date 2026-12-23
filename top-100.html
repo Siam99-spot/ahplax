@@ -273,7 +273,7 @@ function render(){
   const logo=document.createElement('img');logo.className='coin-logo';logo.alt='';logo.loading='lazy';logo.src='https://static.coinpaprika.com/coin/'+encodeURIComponent(c.id)+'/logo.png';logo.onerror=()=>{const f=document.createElement('span');f.className='coin-fallback';f.textContent=safe((c.symbol||'?').slice(0,4));logo.replaceWith(f);};
   const asset=document.createElement('td');asset.style.textAlign='left';const cell=document.createElement('div');cell.className='coin-cell';cell.append(logo);const a=document.createElement('a');a.className='coin-name';a.href='coin.html?id='+encodeURIComponent(c.id);a.textContent=c.name;a.style.textDecoration='none';const sym=document.createElement('span');sym.className='symbol';sym.textContent=c.symbol;const namewrap=document.createElement('span');namewrap.append(a,sym);cell.append(namewrap);asset.append(cell);
   const cells=[c.rank,asset,money(qd.price),money(qd.market_cap),money(qd.volume_24h),pct(qd.percent_change_24h),pct(qd.percent_change_7d),number(c.circulating_supply,0),number(c.total_supply,0),number(c.max_supply,0),money(qd.ath_price)];
-  cells.forEach((v,i)=>{const td=document.createElement('td');if(i===1)td.replaceWith(asset);else{td.textContent=String(v);if(i===5||i===6)td.className='change '+(Number(i===5?qd.percent_change_24h:qd.percent_change_7d)>=0?'up':'down');tr.append(td);}});
+  cells.forEach((v,i)=>{if(i===1){tr.append(asset);return;}const td=document.createElement('td');td.textContent=String(v);if(i===5||i===6)td.className='change '+(Number(i===5?qd.percent_change_24h:qd.percent_change_7d)>=0?'up':'down');tr.append(td);});
   frag.append(tr);
  });
  rows.append(frag);draw(list);
