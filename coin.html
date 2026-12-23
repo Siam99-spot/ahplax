@@ -290,7 +290,7 @@ async function loadHistory(days,canvasId,statusId){
    }catch(geckoHistoryError){
     historySource="CoinLore fallback";
     if(!coinLoreId)throw Error("All available historical data providers failed for this asset.");
-    const lr=await fetch("https://api.coinlore.net/api/v2/coin/ohlcv/?id="+encodeURIComponent(coinLoreId)+"&limit="+Math.max(30,days),{cache:"no-store"});
+    const lr=await fetch("https://api.coinlore.net/api/v2/coin/ohlcv/?coin="+encodeURIComponent(coinLoreId)+"&limit="+Math.max(30,days),{cache:"no-store"});
     if(!lr.ok)throw Error("CoinLore historical data unavailable (HTTP "+lr.status+").");
     const ld=await lr.json(),rows=Array.isArray(ld?.data)?ld.data:Array.isArray(ld)?ld:[];
     points=rows.map(x=>({timestamp:x.timestamp??x.time??x.date,price:x.close??x.price})).filter(x=>Number.isFinite(Date.parse(x.timestamp))&&Number.isFinite(Number(x.price)));
