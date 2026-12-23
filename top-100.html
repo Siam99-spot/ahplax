@@ -80,7 +80,7 @@ function draw(){
  list.forEach((c,i)=>{const v=Number(metricVal(c,k));if(!Number.isFinite(v))return;const bh=Math.max(2,v/max*ph),x=left+i*slot+(slot-bw)/2,y=top+ph-bh;ctx.fillStyle='#369ef0';ctx.fillRect(x,y,bw,bh);ctx.save();ctx.translate(x+bw/2,h-9);ctx.rotate(-.55);ctx.textAlign='right';ctx.fillStyle='#9aabc3';ctx.fillText(String(c.symbol||'').slice(0,7),0,0);ctx.restore();});
  $('chart-note').textContent='Top 20 assets · '+(k==='market_cap'?'Market capitalization':'24-hour trading volume')+' · USD values supplied by CoinPaprika.';
 }
-async function getJson(url,timeout=12000){
+async function getJson(url,timeout=20000){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout);
  try{const response=await fetch(url,{cache:'no-store',signal:controller.signal});if(!response.ok)throw new Error('HTTP '+response.status);return await response.json();}
  finally{clearTimeout(timer);}
@@ -102,19 +102,21 @@ async function load(){
  try{
   let source='CoinPaprika',data=[],globalData=null;
   try{
-   const results=await Promise.all([getJson(TICKERS),getJson(GLOBAL).catch(()=>null)]);
-   data=results[0];globalData=results[1];
+   $('live-status').textContent='Connecting to CoinPaprika…';
+   data=await getJson(TICKERS,20000);
    if(!Array.isArray(data)||!data.length)throw new Error('Empty CoinPaprika response');
   }catch(primaryError){
    try{
     source='CoinGecko fallback';
-    const gecko=await getJson('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=100&page=1&sparkline=true&price_change_percentage=1h%2C24h%2C7d');
+    $('live-status').textContent='CoinPaprika unavailable · Trying CoinGecko…';
+    const gecko=await getJson('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=100&page=1&sparkline=true&price_change_percentage=1h%2C24h%2C7d',20000);
     if(!Array.isArray(gecko)||!gecko.length)throw new Error('CoinGecko returned no assets');
     data=normalizeGecko(gecko);
-    try{const gg=await getJson('https://api.coingecko.com/api/v3/global');globalData=gg.data?{market_cap_usd:gg.data.total_market_cap?.usd,volume_24h_usd:gg.data.total_volume?.usd,bitcoin_dominance_percentage:gg.data.market_cap_percentage?.btc,cryptocurrencies_number:gg.data.active_cryptocurrencies,market_cap_change_24h:gg.data.market_cap_change_percentage_24h_usd}:null;}catch(_){}
+    globalData=null;
    }catch(geckoError){
     source='CoinLore backup';
-    const lorePayload=await getJson('https://api.coinlore.net/api/tickers/?start=0&limit=100');
+    $('live-status').textContent='CoinGecko unavailable · Trying CoinLore…';
+    const lorePayload=await getJson('https://api.coinlore.net/api/tickers/?start=0&limit=100',20000);
     // CoinLore wraps ticker rows in { data: [...], info: {...} }.
     const lore=Array.isArray(lorePayload)?lorePayload:(Array.isArray(lorePayload?.data)?lorePayload.data:[]);
     if(!lore.length)throw new Error('CoinLore returned no ticker rows');
@@ -128,13 +130,20 @@ async function load(){
   }
   coins=data.filter(c=>Number(c.rank)>0).sort((a,b)=>a.rank-b.rank).slice(0,100);
   activeSource=source;
+  // Show the ranked assets immediately; optional global statistics and chart enrichment load afterward.
+  render();
+  $('live-status').textContent=source+' · Prices loaded · Updating optional market stats…';
   // Enrich the final 7-day mini-chart column with CoinGecko price-history points.
   try{
-   const chartRows=await getJson('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=100&page=1&sparkline=true&price_change_percentage=7d');
+   const chartRows=await getJson('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=100&page=1&sparkline=true&price_change_percentage=7d',12000);
    if(Array.isArray(chartRows)){
     const chartMap=new Map(chartRows.map(x=>[(String(x.name)+'|'+String(x.symbol)).toLowerCase(),x.sparkline_in_7d?.price]));
     coins.forEach(c=>{const points=chartMap.get((String(c.name)+'|'+String(c.symbol)).toLowerCase());if(Array.isArray(points)&&points.length>1)c.sparkline=points;});
    }
+  }catch(_){}
+  try{
+   const gg=await getJson('https://api.coingecko.com/api/v3/global',12000);
+   if(gg?.data)globalData={market_cap_usd:gg.data.total_market_cap?.usd,volume_24h_usd:gg.data.total_volume?.usd,bitcoin_dominance_percentage:gg.data.market_cap_percentage?.btc,cryptocurrencies_number:gg.data.active_cryptocurrencies,market_cap_change_24h:gg.data.market_cap_change_percentage_24h_usd};
   }catch(_){}
 
   if(!coins.length)throw new Error('No ranked coins returned');
@@ -144,7 +153,7 @@ async function load(){
   if(Number.isFinite(capChange)){$('global-change').textContent=(capChange>0?'▲ ':capChange<0?'▼ ':'')+pct(capChange)+' · 24h';$('global-change').className='foot '+(capChange>0?'green':capChange<0?'red':'');}
   else{$('global-change').textContent='24h change unavailable';$('global-change').className='foot';}
   render();const sourceTime=coins.map(c=>Date.parse(c.last_updated||'')).filter(Number.isFinite).sort((a,b)=>b-a)[0];$('live-status').textContent=source+' · '+(sourceTime?new Date(sourceTime).toLocaleTimeString()+' source update':'checked '+new Date().toLocaleTimeString());
- }catch(e){$('live-status').textContent='Market data unavailable';if(!coins.length){rows.innerHTML='<tr><td colspan="13" class="status">Market data is temporarily unavailable. Check internet and press Refresh.</td></tr>';$('result-count').textContent='Data feed error: '+e.message+' · Try Refresh in a moment.';}}
+ }catch(e){$('live-status').textContent='Market data unavailable';if(!coins.length){rows.innerHTML='<tr><td colspan="13" class="status">Live market data could not be reached from the available providers. Check your connection or try Refresh.</td></tr>';$('result-count').textContent='Data feed error: '+e.message+' · Try Refresh in a moment.';}}
  finally{busy=false;refresh.disabled=false;refresh.textContent='↻ Refresh';}
 }
 search.addEventListener('input',render);sort.addEventListener('change',()=>{filter='all';document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.filter==='all'));render();});
