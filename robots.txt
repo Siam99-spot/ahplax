@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://siam99-spot.github.io/ahplax/sitemap.xml
