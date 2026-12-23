@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evidence Database | AhplaX</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:Arial,sans-serif;background:#080d18;color:#fff;line-height:1.65}
+header{padding:20px 7%;border-bottom:1px solid #1d2940;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{font-size:27px;font-weight:bold;color:#38a5ff}nav{display:flex;gap:18px;flex-wrap:wrap}nav a,a{color:#38a5ff;text-decoration:none}nav a{color:#aab6ca;font-size:14px}
+main{max-width:1150px;margin:auto;padding:48px 22px 75px}h1{font-size:38px;line-height:1.2;margin-bottom:12px}h1 span,h2{color:#38a5ff}
+.lead{color:#aab6ca;max-width:820px;margin-bottom:24px}.notice{background:#101a2c;border:1px solid #29415f;border-left:4px solid #38a5ff;padding:17px;border-radius:8px;margin:20px 0 28px}
+.toolbar{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin:25px 0}
+input,select{width:100%;padding:13px;background:#101a2c;border:1px solid #30435f;border-radius:7px;color:#fff;font-size:14px}
+.summary{color:#aab6ca;font-size:14px;margin:8px 0 18px}.records{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.record{background:#101a2c;border:1px solid #24344d;border-radius:11px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:center}.tag{font-size:11px;color:#8fcaff;border:1px solid #315578;border-radius:20px;padding:4px 9px}
+.status{font-size:11px;color:#f4ce79;background:#332b17;border-radius:20px;padding:4px 9px;white-space:nowrap}
+.record h3{font-size:18px}.meta{font-size:12px;color:#8796ad}.record p{font-size:14px;color:#aab6ca;flex:1}.record a{font-size:14px;font-weight:bold}
+.empty{display:none;color:#aab6ca;padding:25px;text-align:center;border:1px dashed #30435f;border-radius:8px}
+h2{font-size:24px;margin:38px 0 12px}.rules{color:#aab6ca;padding-left:22px}.rules li{margin:8px 0}
+footer{border-top:1px solid #1d2940;padding:24px;text-align:center;color:#8796ad;font-size:13px}
+@media(max-width:700px){h1{font-size:31px}.toolbar{grid-template-columns:1fr}header{justify-content:center}nav{justify-content:center}}
+</style>
+</head>
+<body>
+<header><div class="logo">AhplaX</div><nav><a href="index.html">Home</a><a href="index.html#explore">Explore Projects</a><a href="methodology.html">Scoring Methodology</a><a href="evidence.html">Evidence Collection</a></nav></header>
+<main>
+<h1>Evidence <span>Database</span></h1>
+<p class="lead">A structured index of source material for Bitcoin, Ethereum and Solana research. Search and filter the records, open original sources, and track what still needs review.</p>
+<div class="notice"><strong>Important:</strong> These are starter source records, not completed verification findings. Each record is marked <strong>Review Pending</strong>. A source being listed does not mean every claim in it has been independently checked or that a project has passed a security review.</div>
+<div class="toolbar">
+<input id="search" type="search" placeholder="Search title, topic or keyword…" aria-label="Search evidence">
+<select id="project" aria-label="Filter by project"><option value="all">All projects</option><option>Bitcoin</option><option>Ethereum</option><option>Solana</option></select>
+<select id="category" aria-label="Filter by category"><option value="all">All categories</option><option>Technology</option><option>Development</option><option>Security</option><option>Tokenomics</option></select>
+</div>
+<p class="summary" id="count" aria-live="polite"></p>
+<div class="records" id="records">
+<article class="record" data-project="Bitcoin" data-category="Technology" data-search="bitcoin whitepaper peer to peer electronic cash protocol">
+<div class="top"><span class="tag">Bitcoin · Technology</span><span class="status">Review Pending</span></div><h3>Bitcoin: A Peer-to-Peer Electronic Cash System</h3><p>Original whitepaper describing the proposed peer-to-peer electronic cash system. Use as a historical design source; it is not a complete description of every current implementation detail.</p><div class="meta">Publisher: Satoshi Nakamoto · Source type: Primary document</div><a href="https://bitcoin.org/bitcoin.pdf" target="_blank" rel="noopener">Open original source ↗</a>
+</article>
+<article class="record" data-project="Bitcoin" data-category="Development" data-search="bitcoin developer documentation reference api bitcoin core">
+<div class="top"><span class="tag">Bitcoin · Development</span><span class="status">Review Pending</span></div><h3>Bitcoin Developer Reference</h3><p>Technical reference for Bitcoin-based application development. The documentation itself notes that it is a reference guide, not a formal protocol specification.</p><div class="meta">Publisher: Bitcoin Developer Documentation · Source type: Technical documentation</div><a href="https://bitcoindevelopers.org/docs/reference/introduction-ref/" target="_blank" rel="noopener">Open original source ↗</a>
+</article>
+<article class="record" data-project="Bitcoin" data-category="Development" data-search="bitcoin core open source repository software releases">
+<div class="top"><span class="tag">Bitcoin · Development</span><span class="status">Review Pending</span></div><h3>Bitcoin Core — Project Information</h3><p>Project information about Bitcoin Core software, contributors and its open-source development process. Repository activity requires a separate, dated review.</p><div class="meta">Publisher: Bitcoin Core · Source type: Project documentation</div><a href="https://bitcoincore.org/en/about/" target="_blank" rel="noopener">Open original source ↗</a>
+</article>
+<article class="record" data-project="Ethereum" data-category="Technology" data-search="ethereum developer docs accounts transactions evm gas consensus">
+<div class="top"><span class="tag">Ethereum · Technology</span><span class="status">Review Pending</span></div><h3>Ethereum Developer Documentation</h3><p>Community-maintained technical documentation covering accounts, transactions, blocks, EVM, gas, nodes, consensus and smart contracts.</p><div class="meta">Publisher: ethereum.org · Source type: Technical documentation</div><a href="https://ethereum.org/developers/docs/" target="_blank" rel="noopener">Open original source ↗</a>
+</article>
+<article class="record" data-project="Ethereum" data-category="Security" data-search="ethereum smart contract security documentation">
+<div class="top"><span class="tag">Ethereum · Security</span><span class="status">Review Pending</span></div><h3>Smart Contract Security Documentation</h3><p>Starting point for understanding smart-contract security practices. This general resource does not establish the security of any specific contract or application.</p><div class="meta">Publisher: ethereum.org · Source type: Security documentation</div><a href="https://ethereum.org/en/developers/docs/smart-contracts/security/" target="_blank" rel="noopener">Open original source ↗</a>
+</article>
+<article class="record" data-project="Solana" data-category="Technology" data-search="solana core how works accounts programs transactions fees validators">
+<div class="top"><span class="tag">Solana · Technology</span><span class="status">Review Pending</span></div><h3>How Solana Works — Core Concepts</h3><p>Developer documentation describing accounts, programs, instructions, transactions, fees, validators and related network building blocks.</p><div class="meta">Publisher: Solana Developer Docs · Source type: Technical documentation</div><a href="https://solana.com/developers/docs/core" target="_blank" rel="noopener">Open original source ↗</a>
+</article>
+<article class="record" data-project="Solana" data-category="Tokenomics" data-search="solana economics inflation staking tokenomics">
+<div class="top"><span class="tag">Solana · Tokenomics</span><span class="status">Review Pending</span></div><h3>Solana Economics</h3><p>Official documentation describing economic design topics. Current parameters and any changes must be checked and recorded with an access date before drawing conclusions.</p><div class="meta">Publisher: Solana Documentation · Source type: Economic documentation</div><a href="https://docs.solana.com/economics" target="_blank" rel="noopener">Open original source ↗</a>
+</article>
+</div>
+<div class="empty" id="empty">No matching records. Try another search or filter.</div>
+<section><h2>How to use this database</h2><ol class="rules"><li>Open the original source and check its publisher, date, scope and context.</li><li>Write one specific claim that the source supports; do not overstate what it proves.</li><li>Add an accessed date, short evidence summary and limitations.</li><li>Change Review Pending only after a researcher has actually checked the source and documented the result.</li><li>For security claims, record the exact product, code version, audit scope and report date. Never treat an audit as a safety guarantee.</li></ol></section>
+<section><h2>Current database status</h2><p class="lead">Starter records added: 7. Completed independent evidence reviews: 0. Trust Scores remain Not Yet Rated until evidence collection and methodology requirements are met.</p></section>
+</main>
+<footer>AhplaX · Research Beyond The Market. · Educational research only; not investment advice.</footer>
+<script>
+(function(){
+ const search=document.getElementById('search'),project=document.getElementById('project'),category=document.getElementById('category'),records=[...document.querySelectorAll('.record')],count=document.getElementById('count'),empty=document.getElementById('empty');
+ function filter(){const q=search.value.trim().toLowerCase(),p=project.value,c=category.value;let visible=0;records.forEach(card=>{const ok=(p==='all'||card.dataset.project===p)&&(c==='all'||card.dataset.category===c)&&(!q||(card.dataset.search+' '+card.innerText).toLowerCase().includes(q));card.style.display=ok?'flex':'none';if(ok)visible++;});count.textContent=visible+' of '+records.length+' source records shown';empty.style.display=visible?'none':'block';}
+ [search,project,category].forEach(el=>el.addEventListener('input',filter));filter();
+})();
+</script>
+</body>
+</html>
