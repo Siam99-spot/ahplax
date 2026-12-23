@@ -130,20 +130,36 @@ table{max-width:100%}
 @media(min-width:761px){.drawer-overlay,.drawer-close{display:none!important}header nav#siteNav{display:flex!important;position:static!important;transform:none!important;visibility:visible!important;height:auto!important;max-height:none!important;width:auto!important}}
 @media(prefers-reduced-motion:reduce){header nav#siteNav,.drawer-overlay{transition:none!important}}
 
+
+/* AhplaX mobile swipe navigation bar */
+@media(max-width:760px){
+ header{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;padding:12px 14px!important;position:relative!important}
+ header .menu-toggle{display:none!important}
+ header nav#siteNav{display:flex!important;position:relative!important;inset:auto!important;order:3!important;flex:0 0 calc(100% + 28px)!important;width:calc(100% + 28px)!important;max-width:none!important;height:auto!important;max-height:none!important;box-sizing:border-box!important;margin:0 -14px -12px!important;padding:9px 14px 12px!important;gap:8px!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-x:contain!important;-webkit-overflow-scrolling:touch!important;scroll-snap-type:x proximity!important;scrollbar-width:none!important;transform:none!important;visibility:visible!important;background:#081321!important;border:0!important;border-top:1px solid rgba(90,160,255,.18)!important;border-radius:0!important;box-shadow:none!important;white-space:nowrap!important}
+ header nav#siteNav::-webkit-scrollbar{display:none!important}
+ header nav#siteNav a{display:inline-flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:center!important;min-height:40px!important;width:auto!important;padding:9px 13px!important;margin:0!important;scroll-snap-align:start!important;white-space:nowrap!important;border:1px solid rgba(90,160,255,.22)!important;border-radius:9px!important;background:#101f32!important;color:#eaf3ff!important;font-size:13px!important;font-weight:600!important;text-decoration:none!important}
+ header nav#siteNav a:active{background:#17395a!important;border-color:#38a5ff!important}
+ .drawer-overlay,.drawer-close{display:none!important}
+}
+@media(min-width:761px){header nav#siteNav{transform:none!important;visibility:visible!important}}
+
 </style>
 </head>
 <body>
 <header>
 <a class="brand" href="index.html">AhplaX</a>
-<button class="menu-toggle" id="menuToggle" type="button" aria-controls="siteNav" aria-expanded="false"><span class="menu-icon" aria-hidden="true">☰</span><span>Menu</span></button>
-<nav id="siteNav"><button class="drawer-close" id="drawerClose" type="button" aria-label="Close navigation">×</button>
+<nav id="siteNav" aria-label="Main navigation">
 <a href="index.html">Home</a>
 <a href="index.html#explore">Explore Projects</a>
 <a href="top-100.html">Top 100 Coins</a>
-<a href="dashboard.html">Dashboard</a>
-<a href="comparison.html">Comparison</a>
-<a href="methodology.html">Methodology</a>
+<a href="index.html#market-data">Market Data</a>
+<a href="index.html#trust">Trust Intelligence</a>
+<a href="dashboard.html">Research Dashboard</a>
+<a href="comparison.html">Project Comparison</a>
+<a href="methodology.html">Scoring Methodology</a>
+<a href="evidence.html">Evidence Collection</a>
 <a href="evidence-database.html">Evidence Database</a>
+<a href="risk-analysis.html">Risk Analysis</a>
 <a href="faq.html">FAQ</a>
 </nav>
 </header>
@@ -186,27 +202,9 @@ table{max-width:100%}
 <p class="muted" style="font-size:12px;margin-top:14px">Market prices are aggregated estimates and can differ between providers and exchanges. Data availability and update timing depend on the provider.</p>
 </main>
 <footer>AhplaX · Research Beyond The Market. · Educational information only.</footer>
-<script>
-(function(){
- const header=document.querySelector('header');
- const toggle=document.getElementById('menuToggle');
- const nav=document.getElementById('siteNav');
- const overlay=document.getElementById('drawerOverlay');
- const close=document.getElementById('drawerClose');
- if(!header||!toggle||!nav||!overlay||!close)return;
- function openDrawer(){document.body.classList.add('drawer-open');toggle.setAttribute('aria-expanded','true');toggle.querySelector('.menu-icon').textContent='×';}
- function closeDrawer(){document.body.classList.remove('drawer-open');toggle.setAttribute('aria-expanded','false');toggle.querySelector('.menu-icon').textContent='☰';}
- toggle.addEventListener('click',function(){document.body.classList.contains('drawer-open')?closeDrawer():openDrawer();});
- close.addEventListener('click',closeDrawer);
- overlay.addEventListener('click',closeDrawer);
- nav.addEventListener('click',function(e){if(e.target.closest('a'))closeDrawer();});
- document.addEventListener('keydown',function(e){if(e.key==='Escape')closeDrawer();});
- window.addEventListener('resize',function(){if(window.innerWidth>760)closeDrawer();});
-})();
-</script>
+
 <script>
 (function(){const t=document.getElementById('menuToggle'),n=document.getElementById('siteNav'),o=document.getElementById('drawerOverlay'),x=document.getElementById('drawerClose');if(!t||!n||!o||!x)return;function open(){document.body.classList.add('drawer-open');t.setAttribute('aria-expanded','true');t.querySelector('.menu-icon').textContent='×';}function close(){document.body.classList.remove('drawer-open');t.setAttribute('aria-expanded','false');t.querySelector('.menu-icon').textContent='☰';}t.addEventListener('click',()=>document.body.classList.contains('drawer-open')?close():open());x.addEventListener('click',close);o.addEventListener('click',close);n.addEventListener('click',e=>{if(e.target.closest('a'))close();});document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});window.addEventListener('resize',()=>{if(innerWidth>760)close();});})();
 </script>
-<div class="drawer-overlay" id="drawerOverlay" aria-hidden="true"></div>
 </body>
 </html>
