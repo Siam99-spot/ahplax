@@ -233,8 +233,9 @@ try{
   const info=infoPayload?.data||infoPayload||{};
   if(!quote)throw Error("Asset data unavailable: CoinLore returned no market quote for this coin.");
   c={name:quote.name||found.name,description:info.description||"Further Research Required. CoinLore supplied market data; project information has not been independently verified.",type:(info.categories||[])[0]||"Not specified by provider",is_active:null,tags:info.categories||[],logo:info.logo||info.image||null,links:{website:[info.website].filter(Boolean),explorer:[info.explorer].filter(Boolean),source_code:[],whitepaper:[],reddit:[info.reddit].filter(Boolean)}};
-  t={name:quote.name||found.name,symbol:quote.symbol||found.symbol,rank:Number(quote.rank||found.rank)||null,circulating_supply:quote.csupply?Number(quote.csupply):null,total_supply:quote.tsupply?Number(quote.tsupply):null,max_supply:quote.msupply?Number(quote.msupply):null};
-  q={price:quote.price_usd!==undefined?Number(quote.price_usd):null,market_cap:quote.market_cap_usd!==undefined?Number(quote.market_cap_usd):null,volume_24h:quote.volume24!==undefined?Number(quote.volume24):null,percent_change_24h:quote.percent_change_24h!==undefined?Number(quote.percent_change_24h):null,percent_change_7d:quote.percent_change_7d!==undefined?Number(quote.percent_change_7d):null,ath_price:info.ath_price?Number(info.ath_price):null};
+  const asNum=v=>v===null||v===undefined||v===""?null:Number(v);
+  t={name:quote.name||found.name,symbol:quote.symbol||found.symbol,rank:asNum(quote.rank??found.rank),circulating_supply:asNum(quote.circulating_supply??quote.csupply),total_supply:asNum(quote.total_supply??quote.tsupply),max_supply:asNum(quote.max_supply??quote.msupply)};
+  q={price:asNum(quote.price_usd??quote.price),market_cap:asNum(quote.market_cap_usd??quote.market_cap),volume_24h:asNum(quote.volume_24h_usd??quote.volume_24h??quote.volume24),percent_change_24h:asNum(quote.percent_change_24h),percent_change_7d:asNum(quote.percent_change_7d),ath_price:asNum(info.ath_price)};
  }
 }
 text("name",c.name||t.name||id);text("symbol",(c.symbol||t.symbol||"").toUpperCase()+" · "+id);mountTradingView(t.symbol||c.symbol,c.name||t.name||id);document.title=(c.name||t.name||"Asset")+" Research Profile | AhplaX";
