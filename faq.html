@@ -44,12 +44,27 @@ table{max-width:100%}
  .metric strong{font-size:18px!important}
 }
 
+
+/* Mobile navigation: compact hamburger menu */
+.menu-toggle{display:none;align-items:center;justify-content:center;gap:9px;background:#101c2d;color:#fff;border:1px solid rgba(90,160,255,.35);border-radius:10px;padding:9px 13px;font-size:15px;font-weight:700;cursor:pointer}
+.menu-toggle .menu-icon{font-size:21px;line-height:1;color:#58b5ff}
+@media(max-width:760px){
+ header{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;padding:13px 14px!important;position:relative;z-index:1000}
+ header .menu-toggle{display:inline-flex;order:2;margin-left:auto;min-height:44px}
+ header nav#siteNav{display:none!important;order:3;flex:0 0 100%!important;width:100%!important;max-height:70vh;overflow-y:auto!important;overflow-x:hidden!important;flex-direction:column!important;align-items:stretch!important;gap:5px!important;padding:10px!important;margin:0!important;background:#0b1422;border:1px solid rgba(90,160,255,.25);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.35);white-space:normal!important}
+ header.menu-open nav#siteNav{display:flex!important}
+ header nav#siteNav a{display:flex!important;align-items:center;min-height:43px;width:100%;box-sizing:border-box;padding:10px 12px!important;margin:0!important;border:1px solid rgba(120,160,210,.12);border-radius:8px;white-space:normal!important;text-decoration:none}
+ header nav#siteNav a:active{background:rgba(56,165,255,.14)}
+}
+@media(min-width:761px){header nav#siteNav{display:flex!important}}
+
 </style><meta name="theme-color" content="#080d18">
 <meta property="og:title" content="FAQ | AhplaX">
 <meta property="og:description" content="Find answers about AhplaX crypto research, Trust Intelligence scores, evidence verification, and responsible use.">
 <meta property="og:type" content="website">
 </head><body>
-<header><a class="brand" href="index.html">AhplaX</a><nav><a href="index.html">Home</a><a href="dashboard.html">Dashboard</a><a href="comparison.html">Comparison</a><a href="methodology.html">Methodology</a><a href="evidence-database.html">Evidence Database</a><a href="risk-analysis.html">Risk Analysis</a></nav></header>
+<header><a class="brand" href="index.html">AhplaX</a><button class="menu-toggle" id="menuToggle" type="button" aria-controls="siteNav" aria-expanded="false"><span class="menu-icon" aria-hidden="true">☰</span><span>Menu</span></button>
+<nav id="siteNav"><a href="index.html">Home</a><a href="dashboard.html">Dashboard</a><a href="comparison.html">Comparison</a><a href="methodology.html">Methodology</a><a href="evidence-database.html">Evidence Database</a><a href="risk-analysis.html">Risk Analysis</a></nav></header>
 <main><p class="eyebrow">Help & transparency</p><h1>Frequently Asked Questions</h1><p class="lead">Learn how AhplaX approaches crypto research, evidence quality, project comparisons and research status.</p>
 <section class="group"><h2>About AhplaX</h2>
 <div class="item"><h3>What is AhplaX?</h3><p>AhplaX is a Crypto Trust Intelligence research platform designed to organize evidence and explain project-related technology, security, decentralization, tokenomics, governance and ecosystem risks.</p></div>
@@ -69,4 +84,15 @@ table{max-width:100%}
 <div class="item"><h3>Can research become outdated?</h3><p>Yes. Protocols, software, governance, token supply and ecosystem conditions can change. Readers should check source dates and consult current primary documentation before relying on any research summary.</p></div>
 <div class="item"><h3>How should I use project comparisons?</h3><p>Use comparisons to identify documented differences and research gaps—not as a ranking of which asset to buy. Pending fields mean the comparison is incomplete.</p><p>See the <a class="inline" href="comparison.html">Project Comparison</a> and <a class="inline" href="risk-analysis.html">Risk Analysis Framework</a>.</p></div></section>
 <div class="notice"><strong>Research integrity:</strong> AhplaX should not invent evidence, audits, team credentials, metrics or ratings. Unknown or unverified information must remain clearly identified as such.</div></main>
-<footer>AhplaX · Research Beyond The Market. · Educational research only.</footer></body></html>
+<footer>AhplaX · Research Beyond The Market. · Educational research only.</footer><script>
+(function(){
+ const header=document.querySelector('header'),toggle=document.getElementById('menuToggle'),nav=document.getElementById('siteNav');
+ if(!header||!toggle||!nav)return;
+ function closeMenu(){header.classList.remove('menu-open');toggle.setAttribute('aria-expanded','false');toggle.querySelector('.menu-icon').textContent='☰';}
+ toggle.addEventListener('click',function(){const open=header.classList.toggle('menu-open');toggle.setAttribute('aria-expanded',String(open));toggle.querySelector('.menu-icon').textContent=open?'✕':'☰';});
+ nav.addEventListener('click',function(e){if(e.target.closest('a'))closeMenu();});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeMenu();});
+ window.addEventListener('resize',function(){if(window.innerWidth>760)closeMenu();});
+})();
+</script>
+</body></html>
