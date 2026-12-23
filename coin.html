@@ -151,6 +151,7 @@ footer{background:#080e19;border-top:1px solid var(--ax-line)!important;color:#8
 <div class="metric"><small>Market Rank</small><strong id="rank">—</strong></div><div class="metric"><small>Price USD</small><strong id="price">—</strong></div><div class="metric"><small>Market Cap</small><strong id="cap">—</strong></div><div class="metric"><small>24h Volume</small><strong id="volume">—</strong></div><div class="metric"><small>24h Change</small><strong id="d1">—</strong></div><div class="metric"><small>7d Change</small><strong id="d7">—</strong></div><div class="metric"><small>Circulating Supply</small><strong id="circ">—</strong></div><div class="metric"><small>Total / Max Supply</small><strong id="supply">—</strong></div><div class="metric"><small>All-Time High</small><strong id="ath">—</strong></div>
 </div>
 <section class="panel"><h2>Project Overview</h2><p id="description">Further Research Required. No independent project review has been completed.</p><p id="type" class="muted">Asset type: Pending verification</p><div id="tags"></div></section>
+<section class="panel"><h2>7-Day Price Chart</h2><p class="muted">Provider-reported daily prices for the last 7 days. Historical data only; not a forecast or trust assessment.</p><div style="width:100%;overflow-x:auto"><canvas id="history-chart-7d" width="1000" height="300" style="display:block;width:100%;min-width:620px;height:300px" aria-label="7-day historical price chart"></canvas></div><p id="history-status-7d" class="muted" aria-live="polite">Loading 7-day price history…</p></section>
 <section class="panel"><h2>30-Day Market History</h2><p class="muted">Provider-reported daily price history. This chart describes past market data only; it is not a forecast or trust assessment.</p><div style="width:100%;overflow-x:auto"><canvas id="history-chart" width="1000" height="300" style="display:block;width:100%;min-width:620px;height:300px" aria-label="30-day historical price chart"></canvas></div><p id="history-status" class="muted" aria-live="polite">Loading historical data…</p></section>
 <section class="panel"><h2>AhplaX Trust Intelligence</h2><p>Trust Status: <span class="status">Not Yet Rated</span></p><p>Independent evidence review: <span class="status">Pending</span></p><p>No trust score is published until project-specific evidence has been independently collected and reviewed.</p></section>
 <section class="panel"><h2>Supply & Valuation Context</h2><p class="muted">Simple calculations from provider-reported price and supply figures. These are descriptive metrics, not a valuation opinion.</p><div class="grid"><div class="metric"><small>Fully Diluted Valuation (estimated)</small><strong id="fdv-est">—</strong></div><div class="metric"><small>Circulating / Total Supply</small><strong id="circ-ratio">—</strong></div><div class="metric"><small>Price vs. All-Time High</small><strong id="ath-gap">—</strong></div></div><p id="supply-context" class="muted">Waiting for provider supply data.</p></section>
@@ -184,13 +185,13 @@ text("circ-ratio",ratio===null||!Number.isFinite(ratio)?"—":n(ratio)+"%");
 const athGap=(q.price!==null&&q.price!==undefined&&q.ath_price!==null&&Number(q.ath_price)>0)?(Number(q.price)/Number(q.ath_price)-1)*100:null;
 text("ath-gap",athGap===null||!Number.isFinite(athGap)?"—":n(athGap)+"%");
 text("supply-context",ratio===null?"Circulating-to-total ratio unavailable because provider supply fields are missing.":"Ratio uses circulating supply divided by total supply; provider definitions may vary by asset.");
-text("description",c.description||"Further Research Required. No independently reviewed project description is available.");text("type","Asset type: "+(c.type||"Not specified by provider")+" · Active: "+(c.is_active===true?"Yes":c.is_active===false?"No":"Unknown"));
+const rawDescription=String(c.description||"Further Research Required. No independently reviewed project description is available.");const cleanDescription=rawDescription.replace(/&#x20;|&#32;|&nbsp;/gi," ").split(/\r?\n/).filter(line=>!/^\s*\|?\s*:?-{3,}:?\s*\|/.test(line)&&!/Circulating\s+Supply\s*\|\s*Total\s+Supply/i.test(line)).join("\n").trim();text("description",cleanDescription);text("type","Asset type: "+(c.type||"Not specified by provider")+" · Active: "+(c.is_active===true?"Yes":c.is_active===false?"No":"Unknown"));
 const tags=$("tags");tags.replaceChildren();(c.tags||[]).slice(0,8).forEach(tag=>{const s=document.createElement("span");s.className="pill";s.textContent=tag.name||tag;tags.append(s);});
 const l=c.links||{},items=[];["website","explorer","source_code","whitepaper","reddit"].forEach(key=>(l[key]||[]).slice(0,2).forEach(url=>items.push([({website:"Website",explorer:"Explorer",source_code:"Source Code",whitepaper:"Whitepaper",reddit:"Community"})[key],url])));addLinks(items);
 text("updated","Provider data retrieved: "+new Date().toLocaleString()+" · CoinPaprika. AhplaX independent review: Pending.");
-async function loadHistory(){
- const status=$("history-status"),canvas=$("history-chart"),ctx=canvas.getContext("2d");
- const start=new Date();start.setUTCDate(start.getUTCDate()-30);
+async function loadHistory(days,canvasId,statusId){
+ const status=$(statusId),canvas=$(canvasId),ctx=canvas.getContext("2d");
+ const start=new Date();start.setUTCDate(start.getUTCDate()-days);
  const date=start.toISOString().slice(0,10);
  try{
   const hr=await fetch(base+"tickers/"+encodeURIComponent(id)+"/historical?start="+date+"&interval=1d");
@@ -201,13 +202,14 @@ async function loadHistory(){
   const prices=points.map(x=>Number(x.price)),min=Math.min(...prices),max=Math.max(...prices),pad={l:72,r:22,t:20,b:42},w=canvas.width-pad.l-pad.r,h=canvas.height-pad.t-pad.b;
   ctx.clearRect(0,0,canvas.width,canvas.height);ctx.font="12px Arial";ctx.strokeStyle="#293b56";ctx.fillStyle="#aab6ca";ctx.lineWidth=1;
   for(let i=0;i<=4;i++){const y=pad.t+h*i/4;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(canvas.width-pad.r,y);ctx.stroke();const v=max-(max-min)*i/4;ctx.fillText(new Intl.NumberFormat("en-US",{maximumFractionDigits:6}).format(v),6,y+4);}
-  ctx.strokeStyle="#38a5ff";ctx.lineWidth=3;ctx.beginPath();
+  ctx.strokeStyle=Number(points[points.length-1].price)>=Number(points[0].price)?"#20c78a":"#f16b7d";ctx.lineWidth=3;ctx.beginPath();
   points.forEach((p,i)=>{const x=pad.l+w*i/(points.length-1),y=pad.t+h-(Number(p.price)-min)/(max-min||1)*h;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});
   ctx.stroke();ctx.fillStyle="#aab6ca";ctx.fillText(date,pad.l,canvas.height-12);ctx.fillText("Latest",canvas.width-pad.r-40,canvas.height-12);
   status.textContent=points.length+" daily observations · "+new Date(points[0].timestamp).toLocaleDateString()+" to "+new Date(points[points.length-1].timestamp).toLocaleDateString()+".";
  }catch(err){ctx.clearRect(0,0,canvas.width,canvas.height);status.textContent=err.message+" Current market metrics remain available above.";}
 }
-loadHistory();
+loadHistory(7,"history-chart-7d","history-status-7d");
+loadHistory(30,"history-chart","history-status");
 }catch(e){$("error").hidden=false;$("error").textContent=e.message||"Unable to load this profile. Please try again later.";text("name","Asset data unavailable");}
 })();
 </script>
