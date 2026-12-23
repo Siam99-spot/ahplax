@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Top 100 Coins | AhplaX</title>
+<meta name="description" content="Explore the top 100 cryptocurrencies by market rank with live price, market capitalization, trading volume and 24-hour change data.">
+<meta name="theme-color" content="#080d18">
+<meta property="og:title" content="Top 100 Coins | AhplaX">
+<meta property="og:description" content="Explore the top 100 cryptocurrencies by market rank with live market data.">
+<meta property="og:type" content="website">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,Helvetica,sans-serif;background:#080d18;color:#f4f7ff;line-height:1.6}
+header{padding:20px 7%;border-bottom:1px solid #1d2940;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{font-size:27px;font-weight:800;color:#38a5ff;text-decoration:none}
+nav{display:flex;gap:16px;flex-wrap:wrap}
+nav a{color:#aab6ca;text-decoration:none;font-size:14px}
+nav a:hover,.coin-link{color:#38a5ff}
+main{max-width:1250px;margin:auto;padding:42px 22px 76px}
+.eyebrow{color:#38a5ff;text-transform:uppercase;letter-spacing:2px;font-size:12px;font-weight:bold}
+h1{font-size:clamp(32px,5vw,46px);margin:8px 0}
+.lead,.muted{color:#aab6ca}
+.notice{margin:22px 0;padding:15px 18px;background:#101a2c;border:1px solid #30415b;border-radius:10px;color:#c5d0e0;font-size:14px}
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;margin:22px 0}
+input{flex:1;min-width:220px;padding:12px 14px;background:#101a2c;border:1px solid #30435f;border-radius:8px;color:#fff;font-size:14px}
+button{padding:12px 18px;background:#168cff;color:#fff;border:0;border-radius:8px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+.summary{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#93a2b8;font-size:13px;margin:12px 0}
+.table-wrap{overflow-x:auto;border:1px solid #24344d;border-radius:11px;background:#101a2c}
+table{width:100%;border-collapse:collapse;min-width:800px}
+th,td{text-align:right;padding:13px 15px;border-bottom:1px solid #24344d;font-size:13px;white-space:nowrap}
+th{background:#13213a;color:#8fc5ff;font-size:12px;letter-spacing:.3px}
+th:nth-child(2),td:nth-child(2){text-align:left}
+td{color:#c5d0e0}
+tbody tr:hover{background:#14233a}
+.rank{color:#8b9bb2}
+.coin-name{font-weight:bold;color:#f4f7ff}
+.symbol{color:#8fa2bd;font-size:11px;margin-left:7px}
+.change{font-weight:bold}
+.up{color:#32d296}.down{color:#ff7a83}
+.state{text-align:center;padding:34px;color:#aab6ca}
+footer{border-top:1px solid #1d2940;padding:22px;text-align:center;color:#8190a7;font-size:13px}
+:focus-visible{outline:2px solid #55a8ff;outline-offset:3px}
+@media(max-width:650px){header{justify-content:center}nav{justify-content:center}main{padding:32px 14px 60px}.toolbar{flex-direction:column}input{min-width:0;width:100%}button{width:100%}}
+</style>
+</head>
+<body>
+<header>
+<a class="brand" href="index.html">AhplaX</a>
+<nav>
+<a href="index.html">Home</a>
+<a href="index.html#explore">Explore Projects</a>
+<a href="top-100.html">Top 100 Coins</a>
+<a href="dashboard.html">Dashboard</a>
+<a href="comparison.html">Comparison</a>
+<a href="methodology.html">Methodology</a>
+<a href="evidence-database.html">Evidence Database</a>
+<a href="faq.html">FAQ</a>
+</nav>
+</header>
+<main>
+<p class="eyebrow">Market overview</p>
+<h1>Top 100 <span style="color:#38a5ff">Coins</span></h1>
+<p class="lead">Explore the 100 highest-ranked active crypto assets currently returned by our market data provider.</p>
+<div class="notice"><strong>Data note:</strong> Ranks and market figures are supplied by CoinPaprika and may change. This is a market-data directory, not an AhplaX trust rating, safety assessment, or investment recommendation. Some assets may be tokens or stablecoins.</div>
+<div class="toolbar">
+<input id="search" type="search" placeholder="Search coin name or symbol…" aria-label="Search top 100 coins">
+<button id="refresh" type="button">Refresh Data</button>
+</div>
+<div class="summary"><span id="count">Loading market data…</span><span id="updated">Source: CoinPaprika API</span></div>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Rank</th><th>Asset</th><th>Price (USD)</th><th>Market Cap</th><th>24h Volume</th><th>24h Change</th></tr></thead>
+<tbody id="coin-rows"><tr><td colspan="6" class="state">Loading top 100 market data…</td></tr></tbody>
+</table>
+</div>
+<p class="muted" style="font-size:12px;margin-top:14px">Market prices are aggregated estimates and can differ between providers and exchanges. Data availability and update timing depend on the provider.</p>
+</main>
+<footer>AhplaX · Research Beyond The Market. · Educational information only.</footer>
+<script>
+(function(){
+ const endpoint="https://api.coinpaprika.com/v1/tickers?quotes=USD";
+ const rows=document.getElementById("coin-rows");
+ const search=document.getElementById("search");
+ const refresh=document.getElementById("refresh");
+ const count=document.getElementById("count");
+ const updated=document.getElementById("updated");
+ let coins=[];
+ const money=value=>{
+   if(value===null||value===undefined||!Number.isFinite(Number(value)))return "—";
+   return new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:Number(value)<1?6:2}).format(Number(value));
+ };
+ const compact=value=>{
+   if(value===null||value===undefined||!Number.isFinite(Number(value)))return "—";
+   return "$"+new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:2}).format(Number(value));
+ };
+ function cell(text,className){
+   const td=document.createElement("td");
+   td.textContent=text;
+   if(className)td.className=className;
+   return td;
+ }
+ function render(){
+   const q=search.value.trim().toLowerCase();
+   const visible=coins.filter(c=>(c.name+" "+c.symbol).toLowerCase().includes(q));
+   const fragment=document.createDocumentFragment();
+   visible.forEach(c=>{
+     const quote=c.quotes&&c.quotes.USD?c.quotes.USD:{};
+     const tr=document.createElement("tr");
+     tr.append(cell(String(c.rank||"—"),"rank"));
+     const asset=cell("");
+     const name=document.createElement("span");name.className="coin-name";name.textContent=c.name;
+     const symbol=document.createElement("span");symbol.className="symbol";symbol.textContent=(c.symbol||"").toUpperCase();
+     asset.append(name,symbol);tr.append(asset);
+     tr.append(cell(money(quote.price)));
+     tr.append(cell(compact(quote.market_cap)));
+     tr.append(cell(compact(quote.volume_24h)));
+     const change=Number(quote.percent_change_24h);
+     tr.append(cell(Number.isFinite(change)?(change>0?"+":"")+change.toFixed(2)+"%":"—","change "+(change>=0?"up":"down")));
+     fragment.append(tr);
+   });
+   rows.replaceChildren();
+   if(!visible.length){
+     const tr=document.createElement("tr"),td=cell("No matching coins found.","state");
+     td.colSpan=6;tr.append(td);fragment.append(tr);
+   }
+   rows.append(fragment);
+   count.textContent=visible.length+" of "+coins.length+" coins shown · Ranked by market data provider";
+ }
+ async function load(){
+   refresh.disabled=true;refresh.textContent="Loading…";
+   count.textContent="Fetching current market data…";
+   try{
+     const response=await fetch(endpoint,{cache:"no-store"});
+     if(!response.ok)throw new Error("Market data request failed ("+response.status+")");
+     const data=await response.json();
+     coins=data.filter(c=>Number.isInteger(Number(c.rank))&&Number(c.rank)>0&&c.quotes&&c.quotes.USD)
+       .sort((a,b)=>Number(a.rank)-Number(b.rank)).slice(0,100);
+     if(!coins.length)throw new Error("No ranked assets were returned");
+     render();
+     updated.textContent="Last updated: "+new Date().toLocaleString()+" · Source: CoinPaprika";
+   }catch(error){
+     rows.replaceChildren();
+     const tr=document.createElement("tr"),td=cell("Market data is temporarily unavailable. Please try refreshing later.","state");
+     td.colSpan=6;tr.append(td);rows.append(tr);
+     count.textContent="Unable to load market data";
+     updated.textContent="Source: CoinPaprika API";
+   }finally{refresh.disabled=false;refresh.textContent="Refresh Data";}
+ }
+ search.addEventListener("input",render);
+ refresh.addEventListener("click",load);
+ load();
+})();
+</script>
+</body>
+</html>
