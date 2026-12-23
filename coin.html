@@ -5,7 +5,7 @@
 </style></head><body>
 <header><a class="brand" href="index.html">AhplaX</a><nav><a href="index.html">Home</a><a href="top-100.html">Top 100 Coins</a><a href="dashboard.html">Dashboard</a><a href="methodology.html">Methodology</a><a href="evidence-database.html">Evidence Database</a></nav></header>
 <main><a class="back" href="top-100.html">← Back to Top 100 Coins</a>
-<div class="hero"><img id="logo" class="logo" alt="" hidden><div><div class="eyebrow">Asset research profile</div><h1 id="name">Loading asset…</h1><div id="symbol" class="muted">Retrieving provider data</div></div></div>
+<div class="hero"><img id="logo" class="logo" alt="" hidden><div><div class="eyebrow">Asset research profile</div><h1 id="name">Loading asset…</h1><div id="symbol" class="muted">Retrieving provider data</div></div><button id="reload-profile" type="button" style="margin-left:auto;padding:10px 14px;background:#168cff;color:#fff;border:0;border-radius:8px;cursor:pointer">Refresh Profile</button></div>
 <div class="notice"><b>Data transparency:</b> Market figures and source links are supplied by CoinPaprika. AhplaX has not independently verified this asset's project information. Market rank or price is not a trust or safety rating. Educational information only; not investment advice.</div><div id="error" class="notice error" hidden></div>
 <div class="grid">
 <div class="metric"><small>Market Rank</small><strong id="rank">—</strong></div><div class="metric"><small>Price USD</small><strong id="price">—</strong></div><div class="metric"><small>Market Cap</small><strong id="cap">—</strong></div><div class="metric"><small>24h Volume</small><strong id="volume">—</strong></div><div class="metric"><small>24h Change</small><strong id="d1">—</strong></div><div class="metric"><small>7d Change</small><strong id="d7">—</strong></div><div class="metric"><small>Circulating Supply</small><strong id="circ">—</strong></div><div class="metric"><small>Total / Max Supply</small><strong id="supply">—</strong></div><div class="metric"><small>All-Time High</small><strong id="ath">—</strong></div>
@@ -19,6 +19,7 @@
 <script>
 (async function(){
 const $=id=>document.getElementById(id),id=new URLSearchParams(location.search).get("id");
+$("reload-profile").addEventListener("click",()=>location.reload());
 const text=(id,v)=>$(id).textContent=v===null||v===undefined||v===""?"—":String(v);
 const n=v=>v===null||v===undefined||!Number.isFinite(Number(v))?"—":new Intl.NumberFormat("en-US",{maximumFractionDigits:2}).format(Number(v));
 const compact=v=>v===null||v===undefined||!Number.isFinite(Number(v))?"—":new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:2}).format(Number(v));
