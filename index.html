@@ -507,6 +507,7 @@ const ahplaxLiveFetch=(url,options={})=>{const controller=new AbortController();
 .ax-mover:last-child{border-bottom:0}.ax-mover span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ax-mover strong{white-space:nowrap}.ax-up{color:#32d296}.ax-down{color:#ff7a83}
 .ax-market-status{margin-top:12px;color:#91a3bd;font-size:11px}
+.ax-movers-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.ax-movers-heading .ax-market-status{margin:0}.ax-mover-refresh{flex:0 0 auto;padding:7px 12px;border:1px solid rgba(56,165,255,.45);border-radius:8px;background:rgba(22,140,255,.13);color:#dceaff;font-size:12px;cursor:pointer}.ax-mover-refresh:hover:not(:disabled){background:rgba(22,140,255,.25)}.ax-mover-refresh:disabled{opacity:.55;cursor:wait}
 @media(max-width:760px){.ax-market-tools{grid-template-columns:1fr}.ax-market-columns{gap:8px}}
 @media(max-width:420px){.ax-market-columns{grid-template-columns:1fr}}
 </style>
@@ -523,6 +524,7 @@ const ahplaxLiveFetch=(url,options={})=>{const controller=new AbortController();
       <p class="ax-market-status">Search results link to CoinGecko asset profiles. Data availability depends on provider limits.</p>
     </div>
     <div class="ax-movers">
+      <div class="ax-movers-heading"><span class="ax-market-status">24-hour performance snapshot</span><button class="ax-mover-refresh" id="ax-movers-refresh" type="button">Refresh</button></div>
       <div class="ax-market-columns">
         <div><h3 class="ax-mover-title">Top Gainers · 24h</h3><div id="ax-gainers"><p class="ax-market-status">Loading market movers…</p></div></div>
         <div><h3 class="ax-mover-title">Top Losers · 24h</h3><div id="ax-losers"><p class="ax-market-status">Loading market movers…</p></div></div>
@@ -550,8 +552,12 @@ const ahplaxLiveFetch=(url,options={})=>{const controller=new AbortController();
   },420);
  });
  const moverRow=coin=>{const a=document.createElement("a");a.className="ax-mover";a.href=coinUrl(coin.id);a.target="_blank";a.rel="noopener noreferrer";const img=document.createElement("img");img.src=coin.image||"";img.alt="";img.loading="lazy";img.onerror=()=>img.remove();const name=document.createElement("span");name.textContent=coin.name+" ("+String(coin.symbol||"").toUpperCase()+")";const pct=document.createElement("strong");const n=Number(coin.price_change_percentage_24h);pct.className=n>=0?"ax-up":"ax-down";pct.textContent=(n>0?"+":"")+n.toFixed(2)+"%";a.append(img,name,pct);return a;};
+ let moversLoading=false;
+ const moverRefresh=$("ax-movers-refresh");
  async function loadMovers(){
+  if(moversLoading)return;moversLoading=true;
   const gain=$("ax-gainers"),loss=$("ax-losers"),status=$("ax-movers-status");
+  if(moverRefresh){moverRefresh.disabled=true;moverRefresh.textContent="Updating…";}
   try{
    const coins=await fetchJson("https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=100&page=1&sparkline=false&price_change_percentage=24h");
    const valid=coins.filter(c=>Number.isFinite(Number(c.price_change_percentage_24h))&&c.price_change_percentage_24h!==null);
@@ -560,8 +566,10 @@ const ahplaxLiveFetch=(url,options={})=>{const controller=new AbortController();
    if(!gainers.length||!losers.length)throw Error("No valid 24h changes");
    gain.replaceChildren(...gainers.map(moverRow));loss.replaceChildren(...losers.map(moverRow));
    status.textContent="CoinGecko · Top 100 by market cap · 24h change · Updated "+new Date().toLocaleTimeString()+".";
-  }catch(e){gain.textContent="Market movers unavailable.";loss.textContent="Market movers unavailable.";status.textContent="CoinGecko data unavailable or rate-limited. Try again later.";}
+  }catch(e){if(!gain.querySelector("a"))gain.textContent="Market movers unavailable.";if(!loss.querySelector("a"))loss.textContent="Market movers unavailable.";status.textContent="CoinGecko data unavailable or rate-limited. "+(gain.querySelector("a")?"Showing the last successful update.":"Try again later.");}
+  finally{moversLoading=false;if(moverRefresh){moverRefresh.disabled=false;moverRefresh.textContent="Refresh";}}
  }
+ if(moverRefresh)moverRefresh.addEventListener("click",loadMovers);
  loadMovers();setInterval(()=>{if(!document.hidden)loadMovers();},300000);
  document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadMovers();});
 })();
