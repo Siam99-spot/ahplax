@@ -22,14 +22,14 @@
 <section class="panel"><div class="panelhead charthead"><div><h2>Market Performance</h2><div class="hint">Top 20 assets by market cap or 24-hour trading volume</div></div><select id="chart-metric" aria-label="Chart metric"><option value="market_cap">Market Cap</option><option value="volume_24h">24h Volume</option></select></div><div class="chartbox"><canvas id="market-chart" aria-label="Top 20 crypto market comparison chart"></canvas></div><div class="chartnote" id="chart-note">Chart will appear when market data loads.</div></section>
 <section class="panel"><div class="panelhead"><div><h2>Top 100 Cryptocurrencies</h2><div class="hint">Ranked by market capitalization · Prices in USD</div></div></div>
 <div class="toolbar"><div class="tabs"><button class="tab active" data-filter="all">All Assets</button><button class="tab" data-filter="gainers">Top Gainers</button><button class="tab" data-filter="losers">Top Losers</button></div><div class="controls"><input class="search" id="search" type="search" placeholder="Search coin…" aria-label="Search coins"><select id="sort" aria-label="Sort coins"><option value="rank">Rank</option><option value="market_cap">Market Cap</option><option value="price">Price</option><option value="volume_24h">24h Volume</option><option value="percent_change_24h">24h Change</option><option value="percent_change_7d">7d Change</option></select><button class="refresh" id="refresh">↻ Refresh</button></div></div>
-<div class="scroll"><table><thead><tr><th>#</th><th>Coin</th><th>Price</th><th>24h</th><th>7d</th><th>Market Cap</th><th>24h Volume</th><th>Circulating Supply</th></tr></thead><tbody id="coin-rows"><tr><td class="status" colspan="8">Loading live market data…</td></tr></tbody></table></div>
+<div class="scroll"><table><thead><tr><th>#</th><th>Coin</th><th>Price</th><th>24h</th><th>7d</th><th>Market Cap</th><th>24h Volume</th><th>Circulating Supply</th><th>Total Supply</th><th>Max Supply</th><th>ATH</th></tr></thead><tbody id="coin-rows"><tr><td class="status" colspan="11">Loading live market data…</td></tr></tbody></table></div>
 <div class="tablefoot" id="result-count">Loading top 100 assets… · Data by CoinPaprika</div></section>
 <div class="notice"><strong>Data & research notice:</strong> Market figures are supplied by CoinPaprika and may be delayed, incomplete or differ from exchange prices. Market rank and performance are not AhplaX trust scores, safety assessments or investment recommendations.</div></main>
 <footer>AhplaX · Research Beyond The Market. · Educational and informational purposes only.</footer>
 <script>
 (()=>{
 'use strict';
-const TICKERS='https://api.coinpaprika.com/v1/tickers?quotes=USD',GLOBAL='https://api.coinpaprika.com/v1/global';
+const TICKERS='https://api.coinpaprika.com/v1/tickers?quotes=USD&limit=100',GLOBAL='https://api.coinpaprika.com/v1/global';
 const $=id=>document.getElementById(id),rows=$('coin-rows'),search=$('search'),sort=$('sort'),refresh=$('refresh'),metric=$('chart-metric'),canvas=$('market-chart');
 let coins=[],filter='all',busy=false;
 const num=(v,d=2)=>Number.isFinite(Number(v))?Number(v).toLocaleString('en-US',{maximumFractionDigits:d}):'—';
@@ -49,7 +49,7 @@ function render(){
   const cell=document.createElement('td'),asset=document.createElement('div');asset.className='asset';
   const logo=document.createElement('img');logo.className='logo';logo.alt='';logo.loading='lazy';logo.src='https://static.coinpaprika.com/coin/'+encodeURIComponent(c.id)+'/logo.png';logo.onerror=()=>{const f=document.createElement('span');f.className='fallback';f.textContent=String(c.symbol||'?').slice(0,4);logo.replaceWith(f);};
   const info=document.createElement('span'),a=document.createElement('a'),sym=document.createElement('span');a.className='name';a.href='coin.html?id='+encodeURIComponent(c.id);a.textContent=c.name;sym.className='symbol';sym.textContent=c.symbol;info.append(a,sym);asset.append(logo,info);cell.append(asset);tr.append(cell);
-  [money(q.price),pct(q.percent_change_24h),pct(q.percent_change_7d),money(q.market_cap),money(q.volume_24h),num(c.circulating_supply,0)].forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(i===0)td.className='price';if(i===1||i===2)td.className='change '+(Number(i===1?q.percent_change_24h:q.percent_change_7d)>=0?'green':'red');tr.append(td);});
+  [money(q.price),pct(q.percent_change_24h),pct(q.percent_change_7d),money(q.market_cap),money(q.volume_24h),num(c.circulating_supply,0),num(c.total_supply,0),num(c.max_supply,0),money(q.ath_price)].forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(i===0)td.className='price';if(i===1||i===2)td.className='change '+(Number(i===1?q.percent_change_24h:q.percent_change_7d)>=0?'green':'red');tr.append(td);});
   frag.append(tr);
  });rows.append(frag);}
  $('result-count').textContent=(filter==='all'?list.length+' of '+coins.length+' assets shown':'Showing '+list.length+' '+filter)+' · CoinPaprika market data';draw();
@@ -73,8 +73,8 @@ async function load(){
   const data=await t.value.json();coins=data.filter(c=>Number(c.rank)>0).sort((a,b)=>a.rank-b.rank).slice(0,100);
   if(!coins.length)throw new Error('No ranked coins returned');
   if(g.status==='fulfilled'&&g.value.ok){const x=await g.value.json();$('global-cap').textContent=money(x.market_cap_usd);$('global-volume').textContent=money(x.volume_24h_usd);$('btc-dom').textContent=Number.isFinite(Number(x.bitcoin_dominance_percentage))?num(x.bitcoin_dominance_percentage,2)+'%':'—';$('crypto-count').textContent=num(x.cryptocurrencies_number,0);if(x.market_cap_change_24h!==undefined){$('global-change').textContent=pct(x.market_cap_change_24h)+' 24h';$('global-change').className='foot '+(Number(x.market_cap_change_24h)>=0?'green':'red');}}
-  render();$('live-status').textContent='Live data · '+new Date().toLocaleTimeString();
- }catch(e){$('live-status').textContent='Market data unavailable';if(!coins.length){rows.innerHTML='<tr><td colspan="8" class="status">Could not load market data. Check connection and press Refresh.</td></tr>';$('result-count').textContent=e.message;}}
+  render();const sourceTime=coins.map(c=>Date.parse(c.last_updated||'')).filter(Number.isFinite).sort((a,b)=>b-a)[0];$('live-status').textContent='Live data · '+(sourceTime?new Date(sourceTime).toLocaleTimeString()+' source update':'checked '+new Date().toLocaleTimeString());
+ }catch(e){$('live-status').textContent='Market data unavailable';if(!coins.length){rows.innerHTML='<tr><td colspan="11" class="status">Could not load market data. Check connection and press Refresh.</td></tr>';$('result-count').textContent=e.message;}}
  finally{busy=false;refresh.disabled=false;refresh.textContent='↻ Refresh';}
 }
 search.addEventListener('input',render);sort.addEventListener('change',()=>{filter='all';document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.filter==='all'));render();});
