@@ -219,7 +219,8 @@ if(c.logo){$("logo").src=c.logo;$("logo").hidden=false;$("logo").addEventListene
 text("rank",t.rank?"#"+t.rank:"Unranked / unavailable");text("price",usd(q.price));text("cap",compactUsd(q.market_cap));text("volume",compactUsd(q.volume_24h));
 text("d1",q.percent_change_24h===null||q.percent_change_24h===undefined?"—":n(q.percent_change_24h)+"%");text("d7",q.percent_change_7d===null||q.percent_change_7d===undefined?"—":n(q.percent_change_7d)+"%");
 text("circ",supplyFmt(t.circulating_supply));text("supply",supplyFmt(t.total_supply)+" / "+supplyFmt(t.max_supply));text("ath",usd(q.ath_price));text("supply-circulating",supplyFmt(t.circulating_supply));text("supply-total",supplyFmt(t.total_supply));text("supply-max",supplyFmt(t.max_supply));
-const fdv=(q.price!==null&&q.price!==undefined&&t.max_supply!==null&&t.max_supply!==undefined)?Number(q.price)*Number(t.max_supply):null;
+const fdvSupply=t.max_supply??t.total_supply;
+const fdv=(q.price!==null&&q.price!==undefined&&fdvSupply!==null&&fdvSupply!==undefined&&Number(fdvSupply)>0)?Number(q.price)*Number(fdvSupply):null;
 text("fdv-est",fdv===null||!Number.isFinite(fdv)?"—":usd(fdv));
 const ratio=(t.circulating_supply!==null&&t.circulating_supply!==undefined&&t.total_supply!==null&&Number(t.total_supply)>0)?Number(t.circulating_supply)/Number(t.total_supply)*100:null;
 text("circ-ratio",ratio===null||!Number.isFinite(ratio)?"—":n(ratio)+"%");
