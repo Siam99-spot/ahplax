@@ -184,6 +184,42 @@ footer{background:#080e19;border-top:1px solid var(--ax-line)!important;color:#8
 </style>
 <link rel="stylesheet" href="assets/ahplax-market-ui.css?v=2">
 <style id="ahplax-table-scroll">.table-container{width:100%;max-width:100%;min-width:0;overflow-x:auto;-webkit-overflow-scrolling:touch}.table-container table{width:100%;min-width:640px}@media(min-width:761px){.table-container table{min-width:0}}</style>
+
+<style id="ax-pro-dashboard-style">
+.axdash{margin:30px 0 42px;padding:clamp(16px,2.5vw,28px);border:1px solid rgba(110,169,230,.18);border-radius:20px;background:linear-gradient(145deg,rgba(15,29,49,.98),rgba(7,14,26,.98));box-shadow:0 20px 55px rgba(0,0,0,.22)}
+.axdash-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.axdash-kicker{color:#66baff;font-size:11px;font-weight:800;letter-spacing:1.8px;text-transform:uppercase}
+.axdash-title{font-size:clamp(23px,3vw,31px);margin:6px 0}
+.axdash-sub{font-size:13px;color:#8fa4bf}
+.axdash-refresh{border:1px solid rgba(98,177,255,.35);background:#112846;color:#d9edff;border-radius:9px;padding:9px 13px;font-weight:700;cursor:pointer}
+.axdash-refresh:disabled{opacity:.55;cursor:wait}
+.axdash-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.axdash-stat,.axdash-panel{min-width:0;background:linear-gradient(150deg,#111f33,#0b1525);border:1px solid rgba(132,169,211,.14);border-radius:14px;padding:16px}
+.axdash-label{color:#91a6c1;font-size:12px}
+.axdash-value{font-size:clamp(19px,2.5vw,27px);font-weight:800;letter-spacing:-.5px;margin:7px 0;color:#f1f7ff;overflow-wrap:anywhere}
+.axdash-foot{font-size:11px;color:#7187a4}
+.axdash-panels{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.axdash-panel h3{font-size:16px;margin-bottom:4px}
+.axdash-panel .panel-note{font-size:11px;color:#8196b1;margin-bottom:15px}
+.axdash-list{display:grid;gap:12px}
+.axdash-row{display:grid;grid-template-columns:minmax(90px,1fr) minmax(70px,1.4fr) auto;align-items:center;gap:10px;font-size:12px}
+.axdash-name{color:#d8e5f6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.axdash-track{height:7px;border-radius:99px;background:#1b2b40;overflow:hidden}
+.axdash-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#2789e9,#65c9ff)}
+.axdash-number{font-variant-numeric:tabular-nums;color:#c2d2e7;text-align:right;white-space:nowrap}
+.axdash-number.up{color:#35d39a}.axdash-number.down{color:#ff7782}
+.axdash-empty{font-size:12px;color:#8196b1;padding:12px 0}
+.axdash-pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.axdash-pill{border:1px solid rgba(115,159,210,.18);background:#101e31;color:#9fb4ce;border-radius:8px;padding:7px 9px;font-size:11px}
+.axdash-source{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px;padding-top:13px;border-top:1px solid rgba(132,169,211,.12);font-size:11px;color:#7187a4}
+.axdash-source a{color:#78bdff;text-decoration:none}
+.axdash-etf{display:grid;gap:10px}
+.axdash-etf a{display:flex;justify-content:space-between;gap:12px;padding:11px 12px;border-radius:9px;background:#101e31;border:1px solid rgba(115,159,210,.15);color:#cfe3fb;text-decoration:none;font-size:12px}
+.axdash-etf a span:last-child{color:#70baff}
+.axdash-status{font-size:11px;color:#8ca2bd;margin-top:10px;min-height:16px}
+@media(max-width:820px){.axdash-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.axdash-panels{grid-template-columns:1fr}.axdash{padding:14px;border-radius:15px}.axdash-stat,.axdash-panel{padding:13px}.axdash-row{grid-template-columns:minmax(76px,1fr) minmax(48px,1fr) auto;gap:7px}.axdash-value{font-size:20px}}
+</style>
 </head>
 <body>
 <header>
@@ -209,6 +245,28 @@ footer{background:#080e19;border-top:1px solid var(--ax-line)!important;color:#8
 <h1>Research Dashboard</h1>
 <p class="sub">A structured overview of project research, evidence review progress, and assessment coverage.</p>
 <div class="notice">Research status only. This dashboard does not provide investment advice, trading signals, or a declaration that any asset is safe. Unknown or unreviewed information remains clearly marked.</div>
+
+<section class="axdash" id="ax-pro-dashboard" aria-labelledby="axdash-heading">
+  <div class="axdash-head">
+    <div><div class="axdash-kicker">Live market intelligence</div><h2 class="axdash-title" id="axdash-heading">Professional Analytics Dashboard</h2><p class="axdash-sub">Market-wide indicators, DeFi ecosystem, stablecoins and network signals.</p></div>
+    <button class="axdash-refresh" id="axdash-refresh" type="button">↻ Refresh Data</button>
+  </div>
+  <div class="axdash-grid" aria-live="polite">
+    <article class="axdash-stat"><div class="axdash-label">Global Market Cap</div><div class="axdash-value" id="ax-global-cap">—</div><div class="axdash-foot" id="ax-global-cap-change">Waiting for provider data</div></article>
+    <article class="axdash-stat"><div class="axdash-label">24h Trading Volume</div><div class="axdash-value" id="ax-global-volume">—</div><div class="axdash-foot">All tracked crypto assets</div></article>
+    <article class="axdash-stat"><div class="axdash-label">Bitcoin Dominance</div><div class="axdash-value" id="ax-btc-dominance">—</div><div class="axdash-foot">Share of total market cap</div></article>
+    <article class="axdash-stat"><div class="axdash-label">Active Cryptocurrencies</div><div class="axdash-value" id="ax-active-coins">—</div><div class="axdash-foot">Provider-reported count</div></article>
+  </div>
+  <div class="axdash-panels">
+    <article class="axdash-panel"><h3>Sector Performance</h3><p class="panel-note">Top market sectors by 24h market-cap change · CoinGecko</p><div class="axdash-list" id="ax-sector-list"><div class="axdash-empty">Loading sector data…</div></div><div class="axdash-status" id="ax-sector-status"></div></article>
+    <article class="axdash-panel"><h3>DeFi Ecosystem</h3><p class="panel-note">Largest tracked blockchain ecosystems by TVL · DeFiLlama</p><div class="axdash-list" id="ax-defi-list"><div class="axdash-empty">Loading chain data…</div></div><div class="axdash-status" id="ax-defi-status"></div></article>
+    <article class="axdash-panel"><h3>Stablecoin Market</h3><p class="panel-note">Circulating USD-pegged supply · DeFiLlama</p><div class="axdash-value" id="ax-stable-total">—</div><div class="axdash-list" id="ax-stable-list"><div class="axdash-empty">Loading stablecoin data…</div></div><div class="axdash-status" id="ax-stable-status"></div></article>
+    <article class="axdash-panel"><h3>Network Activity</h3><p class="panel-note">Bitcoin mempool and fee signals · mempool.space</p><div class="axdash-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><div class="axdash-label">High-priority fee</div><div class="axdash-value" id="ax-btc-fee">—</div><div class="axdash-foot">sat/vB</div></div><div><div class="axdash-label">Unconfirmed transactions</div><div class="axdash-value" id="ax-btc-mempool">—</div><div class="axdash-foot">Bitcoin mempool</div></div></div><div class="axdash-status" id="ax-network-status">Waiting for network data…</div></article>
+    <article class="axdash-panel"><h3>Crypto ETF Monitor</h3><p class="panel-note">External research references · figures are not embedded or estimated</p><div class="axdash-etf"><a href="https://farside.co.uk/btc/" target="_blank" rel="noopener noreferrer"><span>Bitcoin ETF Flows</span><span>Farside ↗</span></a><a href="https://farside.co.uk/eth/" target="_blank" rel="noopener noreferrer"><span>Ethereum ETF Flows</span><span>Farside ↗</span></a><a href="https://www.sosovalue.com/assets/etf/us-btc-spot" target="_blank" rel="noopener noreferrer"><span>Spot ETF Dashboard</span><span>SoSoValue ↗</span></a></div><div class="axdash-status">Live ETF figures are not connected to AhplaX yet. Open the source for current figures.</div></article>
+    <article class="axdash-panel"><h3>Data Quality & Coverage</h3><p class="panel-note">Transparent provider status</p><div class="axdash-list"><div class="axdash-row"><span class="axdash-name">Global market</span><span class="axdash-name">CoinGecko / CoinPaprika</span><span class="axdash-number" id="ax-q-global">Pending</span></div><div class="axdash-row"><span class="axdash-name">Sector data</span><span class="axdash-name">CoinGecko</span><span class="axdash-number" id="ax-q-sector">Pending</span></div><div class="axdash-row"><span class="axdash-name">DeFi & stablecoins</span><span class="axdash-name">DeFiLlama</span><span class="axdash-number" id="ax-q-defi">Pending</span></div><div class="axdash-row"><span class="axdash-name">Bitcoin network</span><span class="axdash-name">mempool.space</span><span class="axdash-number" id="ax-q-network">Pending</span></div><div class="axdash-row"><span class="axdash-name">ETF flows</span><span class="axdash-name">External only</span><span class="axdash-number">Not connected</span></div></div></article>
+  </div>
+  <div class="axdash-source"><span id="axdash-updated">Live provider data loads when available. Values may be delayed or unavailable.</span><span>Market data is separate from AhplaX trust assessments.</span></div>
+</section>
 <div class="grid">
 <article class="card"><h2>Projects Listed</h2><div class="value">03</div><p class="small">Bitcoin · Ethereum · Solana</p></article>
 <article class="card"><h2>Published Methodology</h2><div class="value">01</div><p class="small">Five weighted research categories</p></article>
@@ -268,5 +326,27 @@ footer{background:#080e19;border-top:1px solid var(--ax-line)!important;color:#8
 </main>
 <footer>AhplaX · Research Beyond The Market. · Educational research only.</footer>
 
+
+<script id="ax-pro-dashboard-controller">
+(()=> {
+ const $=id=>document.getElementById(id);
+ const fmtMoney=n=>{if(!Number.isFinite(Number(n)))return "—";n=Number(n);const a=Math.abs(n);if(a>=1e12)return "$"+(n/1e12).toFixed(2)+"T";if(a>=1e9)return "$"+(n/1e9).toFixed(2)+"B";if(a>=1e6)return "$"+(n/1e6).toFixed(2)+"M";return "$"+n.toLocaleString("en-US",{maximumFractionDigits:0});};
+ const fmtNum=n=>Number(n).toLocaleString("en-US",{maximumFractionDigits:0});
+ const fetchJSON=async(url)=>{const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),12000);try{const r=await fetch(url,{signal:controller.signal,cache:"no-store"});if(!r.ok)throw new Error("HTTP "+r.status);return await r.json()}finally{clearTimeout(timer)}};
+ const setStatus=(id,msg)=>{const el=$(id);if(el)el.textContent=msg};
+ const setQuality=(id,ok)=>{const el=$(id);if(el){el.textContent=ok?"Live":"Unavailable";el.className="axdash-number "+(ok?"up":"down")}};
+ const row=(name,value,width,change)=>{const wrap=document.createElement("div");wrap.className="axdash-row";const label=document.createElement("span");label.className="axdash-name";label.textContent=name;const track=document.createElement("span");track.className="axdash-track";const fill=document.createElement("span");fill.className="axdash-fill";fill.style.width=Math.max(2,Math.min(100,width))+"%";track.append(fill);const number=document.createElement("span");number.className="axdash-number"+(change==null?"":change>=0?" up":" down");number.textContent=value;wrap.append(label,track,number);return wrap};
+ async function loadGlobal(){let data=null,source="";try{data=await fetchJSON("https://api.coingecko.com/api/v3/global");source="CoinGecko"}catch(e){try{data=await fetchJSON("https://api.coinpaprika.com/v1/global");source="CoinPaprika"}catch(x){setQuality("ax-q-global",false);return false}}
+ const d=data.data||data;const cap=d.total_market_cap?.usd??d.market_cap_usd;const vol=d.total_volume?.usd??d.volume_24h_usd;const btc=d.market_cap_percentage?.btc??d.bitcoin_dominance_percentage;const coins=d.active_cryptocurrencies??d.cryptocurrencies_number;
+ $("ax-global-cap").textContent=fmtMoney(cap);$("ax-global-volume").textContent=fmtMoney(vol);$("ax-btc-dominance").textContent=Number.isFinite(Number(btc))?Number(btc).toFixed(1)+"%":"—";$("ax-active-coins").textContent=coins?fmtNum(coins):"—";
+ const pct=d.market_cap_change_percentage_24h_usd??d.market_cap_change_24h??null;$("ax-global-cap-change").textContent=pct==null?"Source: "+source:"24h market-cap change: "+Number(pct).toFixed(2)+"% · "+source;setQuality("ax-q-global",true);return true}
+ async function loadSectors(){try{const data=await fetchJSON("https://api.coingecko.com/api/v3/coins/categories?order=market_cap_change_24h_desc");const list=(Array.isArray(data)?data:[]).filter(x=>Number.isFinite(Number(x.market_cap_change_24h))).slice(0,7);if(!list.length)throw new Error("No sector data");const root=$("ax-sector-list");root.replaceChildren();const max=Math.max(1,...list.map(x=>Math.abs(Number(x.market_cap_change_24h))));list.forEach(x=>root.append(row(x.name,Number(x.market_cap_change_24h).toFixed(2)+"%",Math.abs(Number(x.market_cap_change_24h))/max*100,Number(x.market_cap_change_24h))));setStatus("ax-sector-status","Updated "+new Date().toLocaleTimeString()+" · CoinGecko");setQuality("ax-q-sector",true);return true}catch(e){$("ax-sector-list").innerHTML='<div class="axdash-empty">Sector data is temporarily unavailable.</div>';setStatus("ax-sector-status","Provider request failed; no values are estimated.");setQuality("ax-q-sector",false);return false}}
+ async function loadDefi(){try{const data=await fetchJSON("https://api.llama.fi/v2/chains");const list=(Array.isArray(data)?data:[]).filter(x=>Number(x.tvl)>0).sort((a,b)=>b.tvl-a.tvl).slice(0,7);if(!list.length)throw new Error("No chain TVL");const root=$("ax-defi-list");root.replaceChildren();const max=list[0].tvl;list.forEach(x=>root.append(row(x.name,fmtMoney(x.tvl),Number(x.tvl)/max*100)));setStatus("ax-defi-status","Top chains by reported TVL · DeFiLlama");setQuality("ax-q-defi",true);return true}catch(e){$("ax-defi-list").innerHTML='<div class="axdash-empty">DeFi chain data is temporarily unavailable.</div>';setStatus("ax-defi-status","No TVL values are estimated.");setQuality("ax-q-defi",false);return false}}
+ async function loadStable(){try{const data=await fetchJSON("https://stablecoins.llama.fi/stablecoins?includePrices=true");const list=(data.peggedAssets||[]).map(x=>({name:x.name||x.symbol||"Unknown",symbol:x.symbol||"",cap:Number(x.circulating?.peggedUSD)})).filter(x=>x.cap>0).sort((a,b)=>b.cap-a.cap);if(!list.length)throw new Error("No stablecoin supply");const total=list.reduce((sum,x)=>sum+x.cap,0);$("ax-stable-total").textContent=fmtMoney(total);const top=list.slice(0,5),root=$("ax-stable-list");root.replaceChildren();const max=top[0].cap;top.forEach(x=>root.append(row(x.symbol+" · "+x.name,fmtMoney(x.cap),x.cap/max*100)));setStatus("ax-stable-status","Sum of reported pegged USD supply · DeFiLlama");setQuality("ax-q-defi",true);return true}catch(e){$("ax-stable-total").textContent="—";$("ax-stable-list").innerHTML='<div class="axdash-empty">Stablecoin data is temporarily unavailable.</div>';setStatus("ax-stable-status","No supply values are estimated.");return false}}
+ async function loadNetwork(){try{const [fees,mempool]=await Promise.all([fetchJSON("https://mempool.space/api/v1/fees/recommended"),fetchJSON("https://mempool.space/api/mempool")]);$("ax-btc-fee").textContent=Number.isFinite(Number(fees.h fastestPriorityFee??fees.fastestFee))?Number(fees.fastestFee??fees.h fastestPriorityFee).toFixed(1):"—";$("ax-btc-mempool").textContent=fmtNum(mempool.count);setStatus("ax-network-status","Live Bitcoin network snapshot · mempool.space");setQuality("ax-q-network",true);return true}catch(e){$("ax-btc-fee").textContent="—";$("ax-btc-mempool").textContent="—";setStatus("ax-network-status","Bitcoin network endpoint unavailable.");setQuality("ax-q-network",false);return false}}
+ async function refresh(){const b=$("axdash-refresh");b.disabled=true;b.textContent="Refreshing…";const results=await Promise.allSettled([loadGlobal(),loadSectors(),loadDefi(),loadStable(),loadNetwork()]);$("axdash-updated").textContent="Last checked: "+new Date().toLocaleString()+" · Each panel reports its own provider status.";b.disabled=false;b.textContent="↻ Refresh Data"}
+ $("axdash-refresh").addEventListener("click",refresh);refresh();setInterval(refresh,300000);
+})();
+</script>
 </body>
 </html>
