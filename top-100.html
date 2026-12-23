@@ -61,7 +61,7 @@ function render(){
   const logoSources=[c.image,isPaprikaId?'https://static.coinpaprika.com/coin/'+encodeURIComponent(paprikaId)+'/logo.png':null,'https://assets.coincap.io/assets/icons/'+encodeURIComponent(String(c.symbol||'').toLowerCase())+'@2x.png'].filter(Boolean);
   let logoAttempt=0;logo.onerror=()=>{logoAttempt++;if(logoAttempt<logoSources.length){logo.src=logoSources[logoAttempt];return;}const f=document.createElement('span');f.className='fallback';f.textContent=String(c.symbol||'?').slice(0,4);logo.replaceWith(f);};logo.src=logoSources[0]||'';
 
-  const info=document.createElement('span'),a=document.createElement('a'),sym=document.createElement('span');a.className='name';a.href='coin.html?id='+encodeURIComponent(c.id);a.textContent=c.name;sym.className='symbol';sym.textContent=c.symbol;info.append(a,sym);asset.append(logo,info);cell.append(asset);tr.append(cell);
+  const info=document.createElement('span'),a=document.createElement('a'),sym=document.createElement('span');a.className='name';a.href='coin.html?id='+encodeURIComponent(c.id);a.textContent=cleanCoinText(c.name)||'Unknown asset';sym.className='symbol';sym.textContent=cleanCoinText(c.symbol);info.append(a,sym);asset.append(logo,info);cell.append(asset);tr.append(cell);
   [money(q.price),pct(q.percent_change_1h),pct(q.percent_change_24h),pct(q.percent_change_7d)].forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(i===0)td.className='price';if(i>0){const value=[q.percent_change_1h,q.percent_change_24h,q.percent_change_7d][i-1];td.className='change '+(Number(value)>0?'green':Number(value)<0?'red':'');}tr.append(td);});
   [money(q.market_cap),money(q.volume_24h),num(c.circulating_supply,0),num(c.total_supply,0),num(c.max_supply,0),money(q.ath_price)].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td);});
   const trend=document.createElement('td');trend.innerHTML=sparkline(c.sparkline);tr.append(trend);
@@ -84,6 +84,11 @@ async function getJson(url,timeout=12000){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout);
  try{const response=await fetch(url,{cache:'no-store',signal:controller.signal});if(!response.ok)throw new Error('HTTP '+response.status);return await response.json();}
  finally{clearTimeout(timer);}
+}
+function cleanCoinText(value){
+ return String(value??'').replace(/&#x20;|&#32;|&nbsp;/gi,' ').replace(/\\u00a0/g,' ')
+  .split(/\\r?\\n/).filter(line=>!/^\\s*\\|?\\s*:?-{3,}:?\\s*\\|/.test(line)&&!/Circulating\\s+Supply\\s*\\|\\s*Total\\s+Supply/i.test(line))
+  .join(' ').replace(/\\s*\\|\\s*(?:Circulating\\s+Supply|Total\\s+Supply).*$/i,'').replace(/\\s+/g,' ').trim();
 }
 function normalizeGecko(list){
  return list.slice(0,100).map(c=>({id:c.id,name:c.name,symbol:String(c.symbol||'').toUpperCase(),rank:c.market_cap_rank||999999,image:c.image,last_updated:c.last_updated,circulating_supply:c.circulating_supply,total_supply:c.total_supply,max_supply:c.max_supply,quotes:{USD:{price:c.current_price,market_cap:c.market_cap,volume_24h:c.total_volume,percent_change_1h:c.price_change_percentage_1h,percent_change_24h:c.price_change_percentage_24h,percent_change_7d:c.price_change_percentage_7d_in_currency,ath_price:c.ath_price??c.ath,sparkline:c.sparkline_in_7d?.price}},sparkline:c.sparkline_in_7d?.price}));
