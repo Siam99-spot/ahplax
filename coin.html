@@ -85,7 +85,7 @@ table{max-width:100%}
 }
 @media(min-width:761px){header nav#siteNav{transform:none!important;visibility:visible!important}}
 
-</style><style id="ahplax-premium-redesign">
+.tradingview-panel{overflow:hidden}.tradingview-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}.tradingview-heading h2{margin-bottom:6px}.tv-live-label{display:inline-flex;align-items:center;border:1px solid rgba(32,199,138,.35);background:rgba(32,199,138,.08);color:#54ddb0;border-radius:999px;padding:5px 9px;font-size:10px;font-weight:800;letter-spacing:.7px;white-space:nowrap}.tradingview-chart{width:100%;height:520px;min-height:420px;overflow:hidden;border:1px solid rgba(137,171,218,.16);border-radius:12px;background:#0b1422}.tradingview-chart .tradingview-widget-container,.tradingview-chart .tradingview-widget-container__widget{width:100%;height:100%}.tradingview-chart iframe{width:100%!important;height:100%!important;border:0!important}.tradingview-loading{display:grid;place-items:center;height:100%;min-height:420px;color:#9aabc3;font-size:13px}.tradingview-note{font-size:11px;margin:10px 2px 0}@media(max-width:760px){.tradingview-panel{padding:12px!important}.tradingview-chart{height:470px;min-height:400px}.tradingview-loading{min-height:400px}.tradingview-heading h2{font-size:16px!important}}</style><style id="ahplax-premium-redesign">
 :root{color-scheme:dark;--ax-bg:#070b14;--ax-panel:#0d1524;--ax-panel2:#111d30;--ax-line:rgba(137,171,218,.16);--ax-text:#edf4ff;--ax-muted:#9aabc3;--ax-blue:#55b4ff;--ax-cyan:#63e0ed;--ax-radius:18px}
 html{background:var(--ax-bg);scroll-behavior:smooth}
 body{background:radial-gradient(ellipse at 50% -18%,rgba(32,111,190,.16),transparent 43%),var(--ax-bg)!important;color:var(--ax-text)!important;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important;line-height:1.65;letter-spacing:.005em}
@@ -150,6 +150,7 @@ footer{background:#080e19;border-top:1px solid var(--ax-line)!important;color:#8
 <div class="grid">
 <div class="metric"><small>Market Rank</small><strong id="rank">—</strong></div><div class="metric"><small>Price USD</small><strong id="price">—</strong></div><div class="metric"><small>Market Cap</small><strong id="cap">—</strong></div><div class="metric"><small>24h Volume</small><strong id="volume">—</strong></div><div class="metric"><small>24h Change</small><strong id="d1">—</strong></div><div class="metric"><small>7d Change</small><strong id="d7">—</strong></div><div class="metric"><small>Circulating Supply</small><strong id="circ">—</strong></div><div class="metric"><small>Total / Max Supply</small><strong id="supply">—</strong></div><div class="metric"><small>All-Time High</small><strong id="ath">—</strong></div>
 </div>
+<section class="panel tradingview-panel"><div class="tradingview-heading"><div><h2>TradingView Live Chart</h2><p class="muted">Live chart provided by TradingView. Change the symbol, timeframe and chart view inside the widget.</p></div><span class="tv-live-label">LIVE CHART</span></div><div id="tradingview-chart" class="tradingview-chart"><div class="tradingview-loading">Loading TradingView chart…</div></div><p class="muted tradingview-note" id="tradingview-symbol-note">Chart symbol is selected from the asset ticker. TradingView market availability may vary.</p></section>
 <section class="panel"><h2>Project Overview</h2><p id="description">Further Research Required. No independent project review has been completed.</p><p id="type" class="muted">Asset type: Pending verification</p><div id="tags"></div></section>
 <section class="panel"><h2>7-Day Price Chart</h2><p class="muted">Provider-reported daily prices for the last 7 days. Historical data only; not a forecast or trust assessment.</p><div style="width:100%;overflow-x:auto"><canvas id="history-chart-7d" width="1000" height="300" style="display:block;width:100%;min-width:620px;height:300px" aria-label="7-day historical price chart"></canvas></div><p id="history-status-7d" class="muted" aria-live="polite">Loading 7-day price history…</p></section>
 <section class="panel"><h2>30-Day Market History</h2><p class="muted">Provider-reported daily price history. This chart describes past market data only; it is not a forecast or trust assessment.</p><div style="width:100%;overflow-x:auto"><canvas id="history-chart" width="1000" height="300" style="display:block;width:100%;min-width:620px;height:300px" aria-label="30-day historical price chart"></canvas></div><p id="history-status" class="muted" aria-live="polite">Loading historical data…</p></section>
@@ -170,10 +171,23 @@ const usd=v=>v===null||v===undefined||!Number.isFinite(Number(v))?"—":new Intl
 function addLinks(items){const box=$("links");box.replaceChildren();let count=0;items.forEach(([label,url])=>{if(typeof url!=="string"||!/^https?:\/\//i.test(url))return;const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=label;box.append(a);count++;});if(!count)box.textContent="No provider links available.";}
 if(!id||!/^[a-z0-9-]+$/i.test(id)){$("error").hidden=false;$("error").textContent="Invalid or missing coin ID. Please open a profile from Top 100 Coins.";text("name","Profile unavailable");return;}
 try{
+function mountTradingView(symbol,name){
+ const host=$("tradingview-chart");if(!host)return;
+ const clean=String(symbol||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+ if(!clean){host.textContent="TradingView symbol is unavailable for this asset.";return;}
+ const tvSymbol="BINANCE:"+clean+"USDT";
+ host.replaceChildren();
+ const outer=document.createElement("div");outer.className="tradingview-widget-container";outer.style.width="100%";outer.style.height="100%";
+ const widget=document.createElement("div");widget.className="tradingview-widget-container__widget";widget.style.width="100%";widget.style.height="100%";
+ const config=document.createElement("script");config.type="text/javascript";config.src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";config.async=true;
+ config.text=JSON.stringify({autosize:true,symbol:tvSymbol,interval:"D",timezone:"Etc/UTC",theme:"dark",style:"1",locale:"en",withdateranges:true,hide_side_toolbar:false,allow_symbol_change:true,save_image:false,calendar:false,details:true,hotlist:false,show_popup_button:true,support_host:"https://www.tradingview.com"});
+ outer.append(widget,config);host.append(outer);
+ const note=$("tradingview-symbol-note");if(note)note.textContent="Default chart: "+tvSymbol+" · TradingView exchange data availability varies. Use the symbol search inside the chart if this pair is unavailable.";
+}
 const base="https://api.coinpaprika.com/v1/",res=await Promise.all([fetch(base+"coins/"+encodeURIComponent(id)),fetch(base+"tickers/"+encodeURIComponent(id)+"?quotes=USD")]);
 if(!res[0].ok||!res[1].ok)throw Error("Asset data is unavailable from the provider right now.");
 const c=await res[0].json(),t=await res[1].json(),q=t.quotes&&t.quotes.USD?t.quotes.USD:{};
-text("name",c.name||t.name||id);text("symbol",(c.symbol||t.symbol||"").toUpperCase()+" · "+id);document.title=(c.name||t.name||"Asset")+" Research Profile | AhplaX";
+text("name",c.name||t.name||id);text("symbol",(c.symbol||t.symbol||"").toUpperCase()+" · "+id);mountTradingView(t.symbol||c.symbol,c.name||t.name||id);document.title=(c.name||t.name||"Asset")+" Research Profile | AhplaX";
 if(c.logo){$("logo").src=c.logo;$("logo").hidden=false;$("logo").addEventListener("error",()=>{$("logo").hidden=true;},{once:true});}
 text("rank",t.rank?"#"+t.rank:"Unranked / unavailable");text("price",usd(q.price));text("cap",usd(q.market_cap));text("volume",usd(q.volume_24h));
 text("d1",q.percent_change_24h===null||q.percent_change_24h===undefined?"—":n(q.percent_change_24h)+"%");text("d7",q.percent_change_7d===null||q.percent_change_7d===undefined?"—":n(q.percent_change_7d)+"%");
