@@ -66,7 +66,7 @@ function render(){
   const info=document.createElement('span'),a=document.createElement('a'),sym=document.createElement('span');a.className='name';a.href='coin.html?id='+encodeURIComponent(c.id);a.textContent=cleanCoinText(c.name)||'Unknown asset';sym.className='symbol';sym.textContent=cleanCoinText(c.symbol);info.append(a,sym);asset.append(logo,info);cell.append(asset);tr.append(cell);
   [money(q.price),pct(q.percent_change_1h),pct(q.percent_change_24h),pct(q.percent_change_7d)].forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(i===0)td.className='price';if(i>0){const value=[q.percent_change_1h,q.percent_change_24h,q.percent_change_7d][i-1];td.className='change '+(Number(value)>0?'green':Number(value)<0?'red':'');}tr.append(td);});
   const fdvSupply=c.max_supply??c.total_supply;const fdv=Number.isFinite(Number(q.price))&&fdvSupply!==null&&fdvSupply!==undefined&&Number(fdvSupply)>0?Number(q.price)*Number(fdvSupply):null;
-  [money(q.market_cap),money(q.volume_24h),compactMoney(fdv),money(q.ath_price)].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td);});
+  [compactMoney(q.market_cap),compactMoney(q.volume_24h),compactMoney(fdv),money(q.ath_price)].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td);});
   const trend=document.createElement('td');trend.innerHTML=sparkline(c.sparkline);tr.append(trend);
   frag.append(tr);
  });rows.append(frag);}
