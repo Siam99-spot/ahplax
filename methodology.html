@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scoring Methodology | AhplaX</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#080d18;color:#fff;line-height:1.7}
+header{padding:22px 7%;border-bottom:1px solid #1d2940;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
+.logo{font-size:28px;font-weight:bold;color:#38a5ff;text-decoration:none}
+nav{display:flex;gap:20px;flex-wrap:wrap}
+nav a{color:#aab6ca;text-decoration:none;font-size:14px}
+nav a:hover,.link{color:#38a5ff}
+main{max-width:1100px;margin:auto;padding:55px 22px 80px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.2;margin-bottom:16px}
+h1 span,h2{color:#38a5ff}
+.intro{max-width:800px;color:#aab6ca;margin-bottom:34px}
+.notice{background:#101a2c;border:1px solid #2b4263;border-left:4px solid #38a5ff;border-radius:10px;padding:20px;margin:26px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;margin:22px 0 36px}
+.card{background:#101a2c;border:1px solid #24344d;border-radius:12px;padding:22px}
+.card h3{margin-bottom:8px;color:#fff}
+.weight{font-size:25px;font-weight:bold;color:#38a5ff;margin:8px 0}
+p,li{color:#aab6ca}
+h2{font-size:25px;margin:38px 0 12px}
+ul,ol{padding-left:22px;margin:12px 0}
+li{margin:8px 0}
+table{width:100%;border-collapse:collapse;margin:18px 0;background:#101a2c;border-radius:10px;overflow:hidden}
+th,td{text-align:left;padding:14px;border-bottom:1px solid #24344d;color:#aab6ca}
+th{color:#fff;background:#14213a}
+strong{color:#fff}
+footer{border-top:1px solid #1d2940;padding:25px 7%;text-align:center;color:#8291a8;font-size:13px}
+@media(max-width:650px){header{justify-content:center}nav{justify-content:center;gap:13px}th,td{padding:10px;font-size:13px}}
+</style>
+</head>
+<body>
+<header>
+<a class="logo" href="index.html">AhplaX</a>
+<nav>
+<a href="index.html">Home</a>
+<a href="index.html#explore">Explore Projects</a>
+<a href="index.html#trust">Trust Intelligence</a>
+<a href="index.html#risk">Risk Analysis</a>
+</nav>
+</header>
+<main>
+<h1>Trust Intelligence <span>Scoring Methodology</span></h1>
+<p class="intro">A transparent framework for reviewing crypto projects through documented evidence. This page explains how an assessment may be structured; it does not assign or imply a rating for any project.</p>
+<div class="notice"><strong>Important:</strong> A score is not proof that a project is safe, legitimate, or suitable for anyone. Missing evidence is marked <strong>Not Rated</strong> — never treated as zero and never guessed.</div>
+
+<h2>1. Assessment Categories</h2>
+<p>The framework uses five categories with a combined weight of 100%.</p>
+<div class="grid">
+<div class="card"><h3>Technology &amp; Protocol</h3><div class="weight">20%</div><p>Protocol design, technical documentation, architecture, reliability claims, and publicly verifiable development.</p></div>
+<div class="card"><h3>Network Security</h3><div class="weight">25%</div><p>Security design, incident history, independent audits where available, bug bounty information, and response transparency.</p></div>
+<div class="card"><h3>Decentralization</h3><div class="weight">20%</div><p>Validator or operator distribution, governance influence, upgrade controls, and key points of centralization.</p></div>
+<div class="card"><h3>Transparency &amp; Governance</h3><div class="weight">15%</div><p>Public governance processes, disclosures, decision records, treasury information, and clarity about control.</p></div>
+<div class="card"><h3>Ecosystem &amp; Development</h3><div class="weight">20%</div><p>Verifiable development activity, ecosystem usage indicators, documentation quality, and maintenance signals.</p></div>
+</div>
+
+<h2>2. Rating Scale</h2>
+<table>
+<thead><tr><th>Rating</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><strong>0 — Critical</strong></td><td>Verified evidence indicates a severe weakness in the specific assessment area.</td></tr>
+<tr><td><strong>1 — Weak</strong></td><td>Major limitations or unresolved concerns are supported by evidence.</td></tr>
+<tr><td><strong>2 — Limited</strong></td><td>Some relevant foundations exist, but important gaps remain.</td></tr>
+<tr><td><strong>3 — Moderate</strong></td><td>Reasonable evidence supports the area, with notable limitations still present.</td></tr>
+<tr><td><strong>4 — Strong</strong></td><td>Substantial, credible evidence supports the area; some limitations may remain.</td></tr>
+<tr><td><strong>5 — Very Strong</strong></td><td>Extensive, current, independently checkable evidence supports the area.</td></tr>
+<tr><td><strong>Not Rated</strong></td><td>Evidence is missing, insufficient, outdated, or not yet reviewed. This is not a zero.</td></tr>
+<tr><td><strong>Not Applicable</strong></td><td>The criterion does not reasonably apply; the reason must be documented.</td></tr>
+</tbody>
+</table>
+
+<h2>3. Evidence Rules</h2>
+<ul>
+<li>Prefer primary sources: official technical documentation, code repositories, governance records, and published security reports.</li>
+<li>Use independent sources to corroborate important claims wherever possible.</li>
+<li>Record the source, publication or update date, review date, and what the evidence actually supports.</li>
+<li>Separate confirmed facts, project claims, third-party opinions, and analyst interpretation.</li>
+<li>Do not invent missing data, audit results, team details, adoption figures, or development activity.</li>
+<li>Where sources conflict, explain the disagreement and keep the relevant item pending until it can be assessed.</li>
+</ul>
+
+<h2>4. Calculation Rules</h2>
+<p>Each category receives a rating from 0 to 5 only after its evidence has been reviewed. A weighted result may be calculated using:</p>
+<div class="notice"><strong>Weighted result</strong> = sum of (category rating ÷ 5 × category weight).</div>
+<ul>
+<li>The overall result is published only when all five categories have enough evidence for a fair assessment.</li>
+<li>If a category is Not Rated, the overall score remains <strong>Not Yet Rated</strong>; missing categories are not silently removed or estimated.</li>
+<li>Not Applicable decisions must include a written explanation and a disclosed adjustment to the applicable weights before calculation.</li>
+<li>Serious risk findings are shown separately and cannot be hidden by a high weighted result.</li>
+</ul>
+
+<h2>5. Risk Flags &amp; Limitations</h2>
+<p>Material concerns — such as unresolved critical vulnerabilities, concentrated control, unclear upgrade authority, or significant disclosure gaps — should be displayed clearly beside the assessment. A weighted score cannot cancel out a critical risk.</p>
+<p>Assessments are time-sensitive. Network software, governance, token supply, security posture, and project operations can change. Each published review should show its research date and be updated when material evidence changes.</p>
+
+<h2>6. What AhplaX Does Not Claim</h2>
+<ul>
+<li>AhplaX scores are not guarantees of safety, quality, future performance, or legitimacy.</li>
+<li>A rating is not a buy, sell, or investment recommendation.</li>
+<li>An audit does not guarantee that software is free from vulnerabilities.</li>
+<li>Project-reported information is not automatically independently verified.</li>
+<li>Early-stage or poorly documented projects may remain Not Rated until sufficient evidence exists.</li>
+</ul>
+
+<div class="notice"><strong>Current status:</strong> This is the proposed public methodology framework. Bitcoin, Ethereum, and Solana remain <strong>Not Yet Rated</strong> until a documented evidence review is completed under these rules.</div>
+</main>
+<footer>AhplaX · Research Beyond The Market. · Educational research, not financial advice.</footer>
+</body>
+</html>
