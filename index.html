@@ -375,22 +375,67 @@ footer{background:#080e19;border-top:1px solid var(--ax-line)!important;color:#8
 @media(max-width:760px){#global-market-snapshot .snapshot-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#global-market-snapshot .snapshot-item{padding:12px}}
 @media(max-width:360px){#global-market-snapshot .snapshot-value{font-size:16px}}
 </style>
-<section id="global-market-snapshot" aria-label="Global cryptocurrency market snapshot">
+<section id="global-market-snapshot" aria-label="Global cryptocurrency market snapshot" aria-live="polite">
   <div class="snapshot-heading">
     <div><p class="eyebrow">Global market overview</p><h2>Crypto Market Snapshot</h2></div>
-    <span class="snapshot-note">Reference figures supplied · may change</span>
+    <span class="snapshot-note" id="snapshot-updated">Connecting to live data…</span>
   </div>
   <div class="snapshot-grid">
-    <a class="snapshot-item" href="https://coinmarketcap.com/charts/number-of-cryptocurrencies-tracked/" target="_blank" rel="noopener noreferrer"><span class="snapshot-label">Cryptocurrencies</span><strong class="snapshot-value">69.16M</strong></a>
-    <a class="snapshot-item" href="https://coinmarketcap.com/rankings/exchanges/" target="_blank" rel="noopener noreferrer"><span class="snapshot-label">Exchanges</span><strong class="snapshot-value">990</strong></a>
-    <a class="snapshot-item" href="https://coinmarketcap.com/charts/" target="_blank" rel="noopener noreferrer"><span class="snapshot-label">Market Cap</span><strong class="snapshot-value">$1.72T</strong><span class="snapshot-change">▲ 3.25%</span></a>
-    <a class="snapshot-item" href="https://coinmarketcap.com/charts/" target="_blank" rel="noopener noreferrer"><span class="snapshot-label">24h Volume</span><strong class="snapshot-value">$71.79B</strong><span class="snapshot-change">▲ 34.10%</span></a>
-    <a class="snapshot-item" href="https://coinmarketcap.com/charts/bitcoin-dominance/" target="_blank" rel="noopener noreferrer"><span class="snapshot-label">BTC Dominance</span><strong class="snapshot-value">54.9%</strong></a>
-    <a class="snapshot-item" href="https://coinmarketcap.com/charts/bitcoin-dominance/" target="_blank" rel="noopener noreferrer"><span class="snapshot-label">ETH Dominance</span><strong class="snapshot-value">10.8%</strong></a>
-    <div class="snapshot-item"><span class="snapshot-label">ETH Gas</span><strong class="snapshot-value">0.07 Gwei</strong></div>
-    <a class="snapshot-item" href="https://coinmarketcap.com/charts/fear-and-greed-index/" target="_blank" rel="noopener noreferrer"><span class="snapshot-label">Fear &amp; Greed</span><strong class="snapshot-value">9/100</strong></a>
+    <a class="snapshot-item" href="https://coinpaprika.com/" target="_blank" rel="noopener noreferrer"><span class="snapshot-label">Cryptocurrencies Tracked</span><strong class="snapshot-value" id="snapshot-coins">Loading…</strong></a>
+    <a class="snapshot-item" href="https://coinpaprika.com/exchanges/" target="_blank" rel="noopener noreferrer"><span class="snapshot-label">Exchanges Tracked</span><strong class="snapshot-value" id="snapshot-exchanges">Loading…</strong></a>
+    <a class="snapshot-item" href="https://coinpaprika.com/" target="_blank" rel="noopener noreferrer"><span class="snapshot-label">Global Market Cap</span><strong class="snapshot-value" id="snapshot-market-cap">Loading…</strong><span class="snapshot-change" id="snapshot-market-change"></span></a>
+    <a class="snapshot-item" href="https://coinpaprika.com/" target="_blank" rel="noopener noreferrer"><span class="snapshot-label">24h Trading Volume</span><strong class="snapshot-value" id="snapshot-volume">Loading…</strong><span class="snapshot-change" id="snapshot-volume-change"></span></a>
+    <a class="snapshot-item" href="https://coinpaprika.com/" target="_blank" rel="noopener noreferrer"><span class="snapshot-label">BTC Dominance</span><strong class="snapshot-value" id="snapshot-btc-dom">Loading…</strong></a>
+    <a class="snapshot-item" href="https://www.coingecko.com/en/coins/ethereum" target="_blank" rel="noopener noreferrer"><span class="snapshot-label">ETH Dominance</span><strong class="snapshot-value" id="snapshot-eth-dom">Loading…</strong></a>
+    <a class="snapshot-item" href="https://ethgas.watch/" target="_blank" rel="noopener noreferrer"><span class="snapshot-label">ETH Gas</span><strong class="snapshot-value" id="snapshot-gas">Loading…</strong></a>
+    <a class="snapshot-item" href="https://alternative.me/crypto/fear-and-greed-index/" target="_blank" rel="noopener noreferrer"><span class="snapshot-label">Fear &amp; Greed Index</span><strong class="snapshot-value" id="snapshot-fng">Loading…</strong><span class="snapshot-change" id="snapshot-fng-label"></span></a>
   </div>
+  <p class="snapshot-note" style="margin-top:14px">Data sources: CoinPaprika, CoinGecko, ethgas.watch and Alternative.me. Metrics update automatically; provider update intervals may differ.</p>
 </section>
+<script id="ahplax-live-global-snapshot">
+(()=> {
+  const byId=id=>document.getElementById(id);
+  const set=(id,value)=>{const el=byId(id);if(el)el.textContent=value;};
+  const compact=n=>{if(!Number.isFinite(Number(n)))return "Unavailable";const v=Number(n),a=Math.abs(v);return "$"+(a>=1e12?(v/1e12).toFixed(2)+"T":a>=1e9?(v/1e9).toFixed(2)+"B":a>=1e6?(v/1e6).toFixed(2)+"M":a>=1e3?(v/1e3).toFixed(2)+"K":v.toFixed(2));};
+  const pct=n=>Number.isFinite(Number(n))?(Number(n)>=0?"▲ ":"▼ ")+Math.abs(Number(n)).toFixed(2)+"%":"";
+  const get=async url=>{const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),12000);try{const r=await fetch(url,{cache:"no-store",signal:ctl.signal});if(!r.ok)throw Error("HTTP "+r.status);return await r.json();}finally{clearTimeout(timer);}};
+  async function loadGlobal(){
+    let g=null,source="";
+    try{g=await get("https://api.coinpaprika.com/v1/global");source="CoinPaprika";}
+    catch(e){try{const d=(await get("https://api.coingecko.com/api/v3/global")).data||{};g={market_cap_usd:d.total_market_cap?.usd,volume_24h_usd:d.total_volume?.usd,bitcoin_dominance_percentage:d.market_cap_percentage?.btc,ethereum_dominance_percentage:d.market_cap_percentage?.eth,market_cap_change_24h:d.market_cap_change_percentage_24h_usd};source="CoinGecko";}catch(x){}}
+    if(g){
+      set("snapshot-market-cap",compact(g.market_cap_usd));set("snapshot-volume",compact(g.volume_24h_usd));
+      set("snapshot-btc-dom",Number.isFinite(Number(g.bitcoin_dominance_percentage))?Number(g.bitcoin_dominance_percentage).toFixed(2)+"%":"Unavailable");
+      set("snapshot-eth-dom",Number.isFinite(Number(g.ethereum_dominance_percentage))?Number(g.ethereum_dominance_percentage).toFixed(2)+"%":"Unavailable");
+      set("snapshot-market-change",pct(g.market_cap_change_24h));
+      set("snapshot-volume-change",pct(g.volume_24h_change_24h));
+      return source;
+    }
+    ["snapshot-market-cap","snapshot-volume","snapshot-btc-dom","snapshot-eth-dom"].forEach(id=>set(id,"Unavailable"));
+    return "";
+  }
+  async function loadCounts(){
+    try{const coins=await get("https://api.coinpaprika.com/v1/coins");set("snapshot-coins",Number(coins.length).toLocaleString("en-US"));}
+    catch(e){set("snapshot-coins","Unavailable");}
+    try{const exchanges=await get("https://api.coinpaprika.com/v1/exchanges");set("snapshot-exchanges",Number(exchanges.length).toLocaleString("en-US"));}
+    catch(e){set("snapshot-exchanges","Unavailable");}
+  }
+  async function loadGas(){
+    try{const d=await get("https://ethgas.watch/api/gas");const gas=Number(d.gasNow??d.gasNowSafe??d.gasNowTx??d.standard);set("snapshot-gas",Number.isFinite(gas)?gas.toFixed(2)+" Gwei":"Unavailable");}
+    catch(e){set("snapshot-gas","Unavailable");}
+  }
+  async function loadFearGreed(){
+    try{const d=await get("https://api.alternative.me/fng/?limit=1");const item=d.data?.[0];if(!item)throw Error("No index");set("snapshot-fng",item.value+"/100");set("snapshot-fng-label",item.value_classification||"");}
+    catch(e){set("snapshot-fng","Unavailable");set("snapshot-fng-label","");}
+  }
+  async function refresh(){
+    const results=await Promise.allSettled([loadGlobal(),loadCounts(),loadGas(),loadFearGreed()]);
+    const ok=results.some(r=>r.status==="fulfilled"&&r.value!==""&&r.value!==undefined);
+    set("snapshot-updated",ok?"Auto-refresh · updated "+new Date().toLocaleTimeString():"Live data temporarily unavailable");
+  }
+  refresh();setInterval(refresh,5*60*1000);
+})();
+</script>
 
 
 <section id="explore">
