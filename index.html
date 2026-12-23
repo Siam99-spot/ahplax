@@ -535,7 +535,7 @@ const ahplaxLiveFetch=(url,options={})=>{const controller=new AbortController();
 (()=>{
  const $=id=>document.getElementById(id), input=$("ax-coin-search"),results=$("ax-search-results");
  if(!input||!results)return;
- const fetchJson=async url=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),10000);try{const r=await fetch(url,{cache:"no-store",signal:c.signal});if(!r.ok)throw Error("HTTP "+r.status);return await r.json();}finally{clearTimeout(t);}};
+ const fetchJson=async(url,externalSignal)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),10000),abort=()=>c.abort();if(externalSignal){if(externalSignal.aborted)c.abort();else externalSignal.addEventListener("abort",abort,{once:true});}try{const r=await fetch(url,{cache:"no-store",signal:c.signal});if(!r.ok)throw Error("HTTP "+r.status);return await r.json();}finally{clearTimeout(t);if(externalSignal)externalSignal.removeEventListener("abort",abort);}};
  const coinUrl=id=>"https://www.coingecko.com/en/coins/"+encodeURIComponent(id);
  const makeCoinRow=coin=>{const a=document.createElement("a");a.className="ax-search-result";a.href=coinUrl(coin.id);a.target="_blank";a.rel="noopener noreferrer";const img=document.createElement("img");img.src=coin.thumb||coin.large||"";img.alt="";img.loading="lazy";img.onerror=()=>img.remove();const label=document.createElement("span");const name=document.createElement("strong");name.textContent=coin.name;const symbol=document.createElement("small");symbol.textContent=" · "+String(coin.symbol||"").toUpperCase();label.append(name,symbol);const rank=document.createElement("small");rank.textContent=coin.market_cap_rank?"#"+coin.market_cap_rank:"";a.append(img,label,rank);return a;};
  let searchTimer=null,searchController=null;
@@ -545,8 +545,8 @@ const ahplaxLiveFetch=(url,options={})=>{const controller=new AbortController();
   results.textContent="Searching…";
   searchTimer=setTimeout(async()=>{
    searchController=new AbortController();
-   try{const data=await fetchJson("https://api.coingecko.com/api/v3/search?query="+encodeURIComponent(q));const coins=(data.coins||[]).slice(0,6);if(!coins.length){results.textContent="No matching assets found.";return;}results.replaceChildren(...coins.map(makeCoinRow));}
-   catch(e){results.textContent="Search is temporarily unavailable. Please try again later.";}
+   try{const data=await fetchJson("https://api.coingecko.com/api/v3/search?query="+encodeURIComponent(q),searchController.signal);if(input.value.trim()!==q)return;const coins=(data.coins||[]).slice(0,6);if(!coins.length){results.textContent="No matching assets found.";return;}results.replaceChildren(...coins.map(makeCoinRow));}
+   catch(e){if(e.name!=="AbortError"&&input.value.trim()===q)results.textContent="Search is temporarily unavailable. Please try again later.";}
   },420);
  });
  const moverRow=coin=>{const a=document.createElement("a");a.className="ax-mover";a.href=coinUrl(coin.id);a.target="_blank";a.rel="noopener noreferrer";const img=document.createElement("img");img.src=coin.image||"";img.alt="";img.loading="lazy";img.onerror=()=>img.remove();const name=document.createElement("span");name.textContent=coin.name+" ("+String(coin.symbol||"").toUpperCase()+")";const pct=document.createElement("strong");const n=Number(coin.price_change_percentage_24h);pct.className=n>=0?"ax-up":"ax-down";pct.textContent=(n>0?"+":"")+n.toFixed(2)+"%";a.append(img,name,pct);return a;};
