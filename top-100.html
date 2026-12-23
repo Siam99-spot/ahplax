@@ -24,8 +24,8 @@
 <section class="panel"><div class="panelhead"><div><h2>Top 100 Cryptocurrencies</h2><div class="hint">Ranked by market capitalization · Prices in USD</div></div></div>
 <div class="toolbar"><div class="tabs"><button class="tab active" data-filter="all">All Assets</button><button class="tab" data-filter="gainers">Top Gainers</button><button class="tab" data-filter="losers">Top Losers</button></div><div class="controls"><input class="search" id="search" type="search" placeholder="Search coin…" aria-label="Search coins"><select id="sort" aria-label="Sort coins"><option value="rank">Rank</option><option value="market_cap">Market Cap</option><option value="price">Price</option><option value="volume_24h">24h Volume</option><option value="percent_change_24h">24h Change</option><option value="percent_change_7d">7d Change</option></select><button class="refresh" id="refresh">↻ Refresh</button></div></div>
 <div class="scroll"><table><thead><tr><th>#</th><th>Coin</th><th>Price</th><th>1h %</th><th>24h %</th><th>7d %</th><th>Market Cap</th><th>24h Volume</th><th>FDV (Est.)</th><th>ATH</th><th>7d Price Chart</th></tr></thead><tbody id="coin-rows"><tr><td class="status" colspan="12">Loading live market data…</td></tr></tbody></table></div>
-<div class="tablefoot" id="result-count">Loading top 100 assets… · Data by CoinPaprika</div></section>
-<div class="notice"><strong>Data & research notice:</strong> Market figures are supplied by CoinPaprika and may be delayed, incomplete or differ from exchange prices. Market rank and performance are not AhplaX trust scores, safety assessments or investment recommendations.</div></main>
+<div class="tablefoot" id="result-count">Loading top 100 assets… · Source: CoinMarketCap</div></section>
+<div class="notice"><strong>Data & research notice:</strong> Market figures are supplied by the provider named in the live status and may be delayed, incomplete or differ from exchange prices. Market rank and performance are not AhplaX trust scores, safety assessments or investment recommendations.</div></main>
 <footer>AhplaX · Research Beyond The Market. · Educational and informational purposes only.</footer>
 <script>
 (()=>{
@@ -81,11 +81,11 @@ function draw(){
  for(let i=0;i<=4;i++){const y=top+ph*i/4;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.stroke();ctx.fillText(short(max*(4-i)/4),5,y+3);}
  const slot=pw/Math.max(list.length,1),bw=Math.max(5,slot*.58);
  list.forEach((c,i)=>{const v=Number(metricVal(c,k));if(!Number.isFinite(v))return;const bh=Math.max(2,v/max*ph),x=left+i*slot+(slot-bw)/2,y=top+ph-bh;ctx.fillStyle='#369ef0';ctx.fillRect(x,y,bw,bh);ctx.save();ctx.translate(x+bw/2,h-9);ctx.rotate(-.55);ctx.textAlign='right';ctx.fillStyle='#9aabc3';ctx.fillText(String(c.symbol||'').slice(0,7),0,0);ctx.restore();});
- $('chart-note').textContent='Top 20 assets · '+(k==='market_cap'?'Market capitalization':'24-hour trading volume')+' · USD values supplied by CoinPaprika.';
+ $('chart-note').textContent='Top 20 assets · '+(k==='market_cap'?'Market capitalization':'24-hour trading volume')+' · USD values supplied by '+activeSource+'.';
 }
 async function getJson(url,timeout=10000){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout);
- try{const response=await fetch(url,{cache:'no-store',signal:controller.signal});if(!response.ok)throw new Error('HTTP '+response.status);return await response.json();}
+ try{const response=await fetch(url,{cache:'no-store',signal:controller.signal,headers:{'Accept':'application/json'}});if(!response.ok)throw new Error('HTTP '+response.status);return await response.json();}
  finally{clearTimeout(timer);}
 }
 function cleanCoinText(value){
@@ -114,6 +114,7 @@ async function load(){
   try{
    $('live-status').textContent='Connecting to CoinMarketCap…';
    const cmcPayload=await getJson(CMC_LISTINGS,20000);
+   if(cmcPayload?.status&&Number(cmcPayload.status.error_code||0)!==0)throw new Error(cmcPayload.status.error_message||'CoinMarketCap API reported an error');
    const cmcRows=Array.isArray(cmcPayload?.data)?cmcPayload.data:[];
    if(!cmcRows.length)throw new Error(cmcPayload?.status?.error_message||'CoinMarketCap returned no listing rows');
    data=normalizeCMC(cmcRows);
