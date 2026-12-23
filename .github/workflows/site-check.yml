@@ -24,7 +24,6 @@ jobs:
           from html.parser import HTMLParser
           from pathlib import Path
           from urllib.parse import urlparse
-          import re
           import xml.etree.ElementTree as ET
 
           class SafeHTMLParser(HTMLParser):
@@ -36,13 +35,14 @@ jobs:
 
           for page in pages:
               source = page.read_text(encoding="utf-8")
-              if len(re.findall(r"<html\\b", source, re.I)) != 1:
+              lowered = source.lower()
+              if lowered.count("<html") != 1:
                   raise SystemExit(f"FAIL: {page} must contain exactly one <html> element")
-              if len(re.findall(r"</html\\s*>", source, re.I)) != 1:
+              if lowered.count("</html>") != 1:
                   raise SystemExit(f"FAIL: {page} must contain exactly one closing </html>")
-              if not re.search(r"<title(?:\\s|>)", source, re.I):
+              if "<title" not in lowered:
                   raise SystemExit(f"FAIL: {page} is missing a title")
-              if not re.search(r"""<meta\\s+[^>]*name=["']viewport["']""", source, re.I):
+              if 'name="viewport"' not in lowered and "name='viewport'" not in lowered:
                   raise SystemExit(f"FAIL: {page} is missing the mobile viewport meta tag")
               parser = SafeHTMLParser()
               parser.feed(source)
