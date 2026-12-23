@@ -140,7 +140,7 @@ footer{border-top:1px solid #1d2940;padding:22px;text-align:center;color:#8190a7
      fallback.hidden=true;
      logo.addEventListener("error",()=>{logo.hidden=true;fallback.hidden=false;},{once:true});
      const labels=document.createElement("span");
-     const name=document.createElement("span");name.className="coin-name";name.textContent=c.name;
+     const name=document.createElement("span");name.className="coin-name";const profileLink=document.createElement("a");profileLink.className="coin-link";profileLink.href="coin.html?id="+encodeURIComponent(c.id);profileLink.textContent=c.name;profileLink.title="Open AhplaX research profile for "+c.name;name.append(profileLink);
      const symbol=document.createElement("span");symbol.className="symbol";symbol.textContent=(c.symbol||"").toUpperCase();
      labels.append(name,symbol);
      asset.append(logo,fallback,labels);tr.append(asset);
