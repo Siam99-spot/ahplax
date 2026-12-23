@@ -54,3 +54,44 @@ footer{background:rgba(5,10,18,.55);border-top:1px solid var(--ax-line)!importan
  .hero{padding:38px 8px!important}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+
+/* Mobile-first refinement v2 */
+@media(max-width:760px){
+ html,body{width:100%!important;min-width:0!important;overflow-x:hidden!important}
+ header{width:100%!important;min-width:0!important;display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;padding:10px 13px!important}
+ header>.logo,header>.brand,header .head>.brand{display:block!important;font-size:22px!important;line-height:1.2!important;margin:0!important}
+ header .head{width:100%!important;max-width:none!important;display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:8px!important;padding:0!important;margin:0!important}
+ header nav,header nav#siteNav,header .head nav,nav#siteNav{display:flex!important;position:static!important;inset:auto!important;transform:none!important;visibility:visible!important;order:5!important;flex:0 0 calc(100% + 26px)!important;width:calc(100% + 26px)!important;max-width:none!important;height:auto!important;max-height:none!important;margin:0 -13px -10px!important;padding:8px 13px 10px!important;overflow-x:auto!important;overflow-y:hidden!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:7px!important;white-space:nowrap!important;background:rgba(7,13,24,.98)!important;border:0!important;border-top:1px solid rgba(115,150,190,.12)!important;border-radius:0!important;box-shadow:none!important;scrollbar-width:none!important;-webkit-overflow-scrolling:touch}
+ header nav::-webkit-scrollbar{display:none}
+ header nav a,header nav#siteNav a,header .head nav a{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;width:auto!important;min-height:34px!important;padding:7px 10px!important;margin:0!important;font-size:11px!important;line-height:1!important;white-space:nowrap!important;color:#c1d1e5!important;background:#101e30!important;border:1px solid #263c57!important;border-radius:8px!important}
+ header .menu-toggle,.drawer-overlay,.drawer-close{display:none!important}body.drawer-open{overflow:auto!important}
+ main{width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;padding:20px 13px 46px!important}
+ main>*{min-width:0;max-width:100%}
+ h1{font-size:clamp(27px,7.5vw,36px)!important;line-height:1.13!important;letter-spacing:-.8px!important}h2{font-size:21px!important;line-height:1.25!important}
+ p{font-size:14px!important;line-height:1.6!important}
+ .hero{width:100%!important;max-width:100%!important;padding:35px 8px!important;margin:0 auto!important;display:block!important;text-align:left!important}
+ .hero h1{margin-bottom:12px!important}.hero button{margin-top:17px!important}
+ section{padding:28px 0!important;margin:0!important}
+ .stats,.market-dashboard,.grid,.metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+ .projects,.cards,.features{grid-template-columns:1fr!important;gap:10px!important}
+ .stat,.market-card,.metric,.card,.project-card,.feature,.faq,.item{min-width:0!important;padding:13px!important;border-radius:11px!important}
+ .value,.market-price,.metric strong{font-size:clamp(16px,4.5vw,21px)!important;overflow-wrap:anywhere!important;white-space:normal!important}
+ .panel,.notice{min-width:0!important;margin:13px 0!important;padding:13px!important;border-radius:11px!important}
+ .panelhead{padding:12px!important;gap:8px!important}.top{display:block!important}.live{display:block!important;margin-top:9px!important;white-space:normal!important}
+ .toolbar{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:10px!important;padding:11px!important}
+ .tabs{max-width:100%!important;overflow-x:auto!important}
+ .controls{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:7px!important;width:100%!important}
+ .controls .search{width:100%!important;min-width:0!important}.controls select{grid-column:1/-1!important;width:100%!important}
+ .scroll,.table-wrap,.table-container,.table-responsive,.chartbox,.chart-container{display:block!important;width:100%!important;max-width:100%!important;overflow-x:auto!important;overflow-y:hidden!important;-webkit-overflow-scrolling:touch!important}
+ table{display:table!important;width:max-content!important;min-width:680px!important;max-width:none!important;white-space:nowrap!important}
+ th,td{padding:10px 11px!important;font-size:11px!important}canvas{max-width:none!important}
+ img,iframe,video{max-width:100%!important}input,select,textarea{width:100%;min-width:0!important;min-height:42px!important;font-size:14px!important}
+ button{min-height:40px!important}footer{padding:18px 13px!important}
+}
+@media(max-width:390px){
+ main{padding-left:11px!important;padding-right:11px!important}
+ .stats,.market-dashboard,.grid,.metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+ .stat,.market-card,.metric,.card{padding:10px!important}.label,.foot,.metric small{font-size:10px!important}
+ .value,.market-price,.metric strong{font-size:15px!important}.hero{padding:29px 4px!important}
+ header nav a,header nav#siteNav a{padding:7px 9px!important;font-size:10px!important}
+}
