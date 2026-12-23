@@ -102,7 +102,7 @@ footer{border-top:1px solid #1d2940;padding:22px;text-align:center;color:#8190a7
   </label>
  </div>
  <div class="chart-summary" id="chart-summary">Chart will appear when market data loads.</div>
- <div class="chart-scroll" id="chart-scroll"><canvas id="market-chart" role="img" aria-label="Bar chart comparing the selected market metric for the top 100 crypto assets">Chart requires a browser with canvas support.</canvas></div>
+ <div class="chart-scroll" id="chart-scroll"><canvas id="market-chart" role="img" tabindex="0" aria-label="Bar chart comparing the selected market metric for the top 100 crypto assets" aria-describedby="chart-summary">Chart requires a browser with canvas support.</canvas></div>
  <p class="muted chart-note">Each bar represents one asset, ordered by provider market rank. This visualization describes market data only; it is not a trust score, forecast, or recommendation.</p>
 </section>
 
@@ -177,12 +177,19 @@ footer{border-top:1px solid #1d2940;padding:22px;text-align:center;color:#8190a7
    chartSummary.textContent=coins.length+" assets · "+values.length+" values available · "+metricLabels[metric]+" · Hover a bar for details";
    chart.title="Top 100 assets: "+metricLabels[metric];
  }
- chart.addEventListener("mousemove",event=>{
-   const rect=chart.getBoundingClientRect(),x=event.clientX-rect.left;
+ function showChartDetail(clientX){
+   const rect=chart.getBoundingClientRect(),x=clientX-rect.left;
    const hit=chartBars.find(b=>x>=b.x&&x<=b.x+b.w);
    if(!hit){chart.title="Top 100 assets: "+metricLabels[chartMetric.value];return;}
    const formatted=(chartMetric.value==="percent_change_24h"||chartMetric.value==="percent_change_7d")?hit.value.toFixed(2)+"%":chartMetric.value==="price"?money(hit.value):compact(hit.value);
    chart.title="#"+hit.coin.rank+" "+hit.coin.name+" ("+hit.coin.symbol+"): "+formatted;
+   chartSummary.textContent="#"+hit.coin.rank+" "+hit.coin.name+" ("+hit.coin.symbol+") · "+metricLabels[chartMetric.value]+": "+formatted+" · "+coins.length+" assets";
+ }
+ chart.addEventListener("pointermove",event=>showChartDetail(event.clientX));
+ chart.addEventListener("pointerleave",()=>{chart.title="Top 100 assets: "+metricLabels[chartMetric.value];});
+ chart.addEventListener("focus",()=>{chartSummary.textContent="Chart focused. Use the chart with a pointer to inspect individual asset values. "+coins.length+" assets.";});
+ chart.addEventListener("keydown",event=>{
+   if(event.key==="Escape"){chartSummary.textContent=coins.length+" assets · "+metricLabels[chartMetric.value]+" · Use a pointer to inspect a bar.";}
  });
  chartMetric.addEventListener("change",drawChart);
  window.addEventListener("resize",()=>{if(coins.length)drawChart();});
