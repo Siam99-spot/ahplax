@@ -134,17 +134,26 @@ async function load(){
      if(!Array.isArray(gecko)||!gecko.length)throw new Error('CoinGecko returned no assets');
      data=normalizeGecko(gecko);
     }catch(geckoError){
-     source='CoinLore backup';
-     $('live-status').textContent='CoinGecko unavailable · Trying CoinLore…';
-     const lorePayload=await getJson('https://api.coinlore.net/api/tickers/?start=0&limit=100',20000);
-     const lore=Array.isArray(lorePayload)?lorePayload:(Array.isArray(lorePayload?.data)?lorePayload.data:[]);
-     if(!lore.length)throw new Error('CoinLore returned no ticker rows');
-     data=normalizeLore(lore);
      try{
-      const lg=await getJson('https://api.coinlore.net/api/global/');
-      const g=Array.isArray(lg)?lg[0]:(Array.isArray(lg?.data)?lg.data[0]:lg?.data||lg);
-      globalData=g?{market_cap_usd:Number(g.total_mcap),volume_24h_usd:Number(g.total_volume),bitcoin_dominance_percentage:Number(g.btc_d),cryptocurrencies_number:Number(g.coins_count),market_cap_change_24h:Number(g.mcap_change)}:null;
-     }catch(_){}
+      source='CoinLore backup';
+      $('live-status').textContent='CoinGecko unavailable · Trying CoinLore…';
+      const lorePayload=await getJson('https://api.coinlore.net/api/tickers/?start=0&limit=100',20000);
+      const lore=Array.isArray(lorePayload)?lorePayload:(Array.isArray(lorePayload?.data)?lorePayload.data:[]);
+      if(!lore.length)throw new Error('CoinLore returned no ticker rows');
+      data=normalizeLore(lore);
+      try{
+       const lg=await getJson('https://api.coinlore.net/api/global/');
+       const g=Array.isArray(lg)?lg[0]:(Array.isArray(lg?.data)?lg.data[0]:lg?.data||lg);
+       globalData=g?{market_cap_usd:Number(g.total_mcap),volume_24h_usd:Number(g.total_volume),bitcoin_dominance_percentage:Number(g.btc_d),cryptocurrencies_number:Number(g.coins_count),market_cap_change_24h:Number(g.mcap_change)}:null;
+      }catch(_){}
+     }catch(loreError){
+      source='CoinCap backup';
+      $('live-status').textContent='CoinLore unavailable · Trying CoinCap…';
+      const capPayload=await getJson('https://api.coincap.io/v2/assets?limit=100',20000);
+      const capRows=Array.isArray(capPayload?.data)?capPayload.data:[];
+      if(!capRows.length)throw new Error('CoinCap returned no asset rows');
+      data=capRows.map((c,i)=>({id:String(c.symbol||'coin').toLowerCase()+'-'+String(c.id||'asset').toLowerCase(),name:c.name,symbol:String(c.symbol||'').toUpperCase(),rank:Number(c.rank)||i+1,image:null,last_updated:null,circulating_supply:Number(c.supply),total_supply:null,max_supply:Number(c.maxSupply)||null,quotes:{USD:{price:Number(c.priceUsd),market_cap:Number(c.marketCapUsd),volume_24h:Number(c.volumeUsd24Hr),percent_change_1h:null,percent_change_24h:Number(c.changePercent24Hr),percent_change_7d:null,ath_price:null,sparkline:null}},sparkline:null}));
+     }
     }
    }
   }
