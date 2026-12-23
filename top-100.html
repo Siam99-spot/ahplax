@@ -37,6 +37,9 @@ tbody tr:hover{background:#14233a}
 .rank{color:#8b9bb2}
 .coin-name{font-weight:bold;color:#f4f7ff}
 .symbol{color:#8fa2bd;font-size:11px;margin-left:7px}
+.coin-cell{display:flex;align-items:center;gap:11px;min-width:190px}
+.coin-logo{width:30px;height:30px;flex:0 0 30px;border-radius:50%;object-fit:contain;background:#fff;padding:2px}
+.coin-fallback{width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center;border-radius:50%;background:#20334d;color:#a9d5ff;font-size:10px;font-weight:bold}
 .change{font-weight:bold}
 .up{color:#32d296}.down{color:#ff7a83}
 .state{text-align:center;padding:34px;color:#aab6ca}
@@ -110,9 +113,23 @@ footer{border-top:1px solid #1d2940;padding:22px;text-align:center;color:#8190a7
      const tr=document.createElement("tr");
      tr.append(cell(String(c.rank||"—"),"rank"));
      const asset=cell("");
+     asset.className="coin-cell";
+     const logo=document.createElement("img");
+     logo.className="coin-logo";
+     logo.alt="";
+     logo.loading="lazy";
+     logo.referrerPolicy="no-referrer";
+     logo.src="https://static.coinpaprika.com/coin/"+encodeURIComponent(c.id)+"/logo.png";
+     const fallback=document.createElement("span");
+     fallback.className="coin-fallback";
+     fallback.textContent=(c.symbol||"?").slice(0,4).toUpperCase();
+     fallback.hidden=true;
+     logo.addEventListener("error",()=>{logo.hidden=true;fallback.hidden=false;},{once:true});
+     const labels=document.createElement("span");
      const name=document.createElement("span");name.className="coin-name";name.textContent=c.name;
      const symbol=document.createElement("span");symbol.className="symbol";symbol.textContent=(c.symbol||"").toUpperCase();
-     asset.append(name,symbol);tr.append(asset);
+     labels.append(name,symbol);
+     asset.append(logo,fallback,labels);tr.append(asset);
      tr.append(cell(money(quote.price)));
      tr.append(cell(compact(quote.market_cap)));
      tr.append(cell(compact(quote.volume_24h)));
