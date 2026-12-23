@@ -369,7 +369,7 @@ footer{background:#080e19;border-top:1px solid var(--ax-line)!important;color:#8
     <button class="menu-toggle" id="mobileMenuToggle" type="button" aria-controls="siteNav" aria-expanded="false" aria-label="Open navigation menu"><span aria-hidden="true">☰</span><span>Menu</span></button>
     <nav id="siteNav" aria-label="Main navigation">
 <a href="index.html">Home</a>
-<a href="top-100.html">Top 100</a>
+<a href="index.html#homepage-top100">Top 100 Coins</a>
 <a href="index.html#explore">Explore Projects</a>
 
 <a href="exchanges.html">Exchanges</a>
@@ -468,10 +468,10 @@ footer{background:#080e19;border-top:1px solid var(--ax-line)!important;color:#8
 })();
 </script>
 <style id="homepage-top100-style">
-#homepage-top100{margin:14px 0 28px;padding:16px;background:linear-gradient(145deg,#101d30,#0a1423);border:1px solid rgba(137,171,218,.18);border-radius:16px}
+#homepage-top100{display:block!important;visibility:visible!important;position:relative;scroll-margin-top:110px;margin:14px 0 28px;padding:16px;background:linear-gradient(145deg,#101d30,#0a1423);border:1px solid rgba(137,171,218,.18);border-radius:16px}
 #homepage-top100 .h100-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:13px}
 #homepage-top100 h2{font-size:clamp(19px,2.5vw,25px);margin:0}
-#homepage-top100 .h100-tools{display:flex;gap:8px;flex-wrap:wrap}
+#homepage-top100 .h100-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#homepage-top100 .h100-full-link{display:inline-block;padding:9px 12px;border:1px solid #2d5c86;border-radius:8px;background:#132943;color:#8bcaff;text-decoration:none;font-size:12px;font-weight:750;white-space:nowrap}#homepage-top100 .h100-full-link:hover{background:#193653;color:#fff}
 #homepage-top100 input{min-width:200px;padding:9px 12px;background:#091321;color:#edf4ff;border:1px solid rgba(137,171,218,.25);border-radius:8px}
 #homepage-top100 .h100-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 #homepage-top100 table{width:100%;min-width:1120px;border-collapse:collapse}
@@ -489,7 +489,7 @@ footer{background:#080e19;border-top:1px solid var(--ax-line)!important;color:#8
 @media(max-width:560px){#homepage-top100 .h100-tools{width:100%}#homepage-top100 input{min-width:0;flex:1}}
 </style>
 <section id="homepage-top100" aria-label="Top 100 cryptocurrencies">
-<div class="h100-head"><div><p class="eyebrow">Market rankings</p><h2>Top 100 Cryptocurrencies</h2><p class="section-description" style="margin:5px 0 0">Today’s cryptocurrency prices by market cap · USD</p><p class="h100-caption">Live market rankings · Price changes · Supply metrics · 7-day price history · <a href="https://www.coinlore.com/" target="_blank" rel="noopener noreferrer">CoinLore data</a></p></div><div class="h100-tools"><input id="h100-search" type="search" placeholder="Search coin…" aria-label="Search top 100 coins"><button id="h100-refresh" type="button">↻ Refresh</button></div></div>
+<div class="h100-head"><div><p class="eyebrow">Market rankings</p><h2>Top 100 Cryptocurrencies</h2><p class="section-description" style="margin:5px 0 0">Today’s cryptocurrency prices by market cap · USD</p><p class="h100-caption">Live market rankings · Price changes · Supply metrics · 7-day price history · <a href="https://www.coinlore.com/" target="_blank" rel="noopener noreferrer">CoinLore data</a></p></div><div class="h100-tools"><a class="h100-full-link" href="top-100.html">Full Rankings ↗</a><input id="h100-search" type="search" placeholder="Search coin…" aria-label="Search top 100 coins"><button id="h100-refresh" type="button">↻ Refresh</button></div></div>
 <div class="h100-scroll"><table><thead><tr><th>#</th><th>Name</th><th><button class="h100-sort" type="button" data-sort="price">Price ↕</button></th><th><button class="h100-sort" type="button" data-sort="change1h">1h % ↕</button></th><th><button class="h100-sort" type="button" data-sort="change">24h % ↕</button></th><th><button class="h100-sort" type="button" data-sort="change7d">7d % ↕</button></th><th><button class="h100-sort" type="button" data-sort="cap">Market Cap ↕</button></th><th><button class="h100-sort" type="button" data-sort="volume">Volume (24h) ↕</button></th><th>Circulating Supply</th><th><button class="h100-sort" type="button" data-sort="fdv">FDV ↕</button></th><th>Last 7 Days</th></tr></thead><tbody id="h100-rows"><tr><td colspan="11" class="h100-muted" style="text-align:center">Loading top 100 coins…</td></tr></tbody></table></div><p class="h100-status" id="h100-status" aria-live="polite">Loading market data…</p>
 </section>
 <script id="homepage-top100-script">
@@ -503,7 +503,7 @@ search.addEventListener('input',render);document.querySelectorAll('#homepage-top
 
 
 
-<section class="ax-platform-hub" id="ax-platform-hub" aria-label="AhplaX platform sections"><div class="ax-hub-heading"><div><div class="ax-hub-kicker">AhplaX Platform</div><h2>Market Data, Analytics &amp; Tools</h2><p>Explore the market, understand ecosystem activity and use research tools in one place.</p></div></div><div class="ax-hub-grid"><a class="ax-hub-card" href="top-100.html"><div class="ax-hub-icon">◈</div><strong>Crypto Market Data</strong><span>Rankings, live prices, market caps, trading volume, price changes and historical charts.</span><span class="ax-hub-link">Explore Market Data →</span></a><a class="ax-hub-card" href="dashboard.html"><div class="ax-hub-icon">▦</div><strong>Professional Analytics</strong><span>Market overview, sector performance, DeFi, stablecoins, network activity and ETF data.</span><span class="ax-hub-link">Open Analytics Dashboard →</span></a><a class="ax-hub-card" href="dashboard.html#market-tools"><div class="ax-hub-icon">⌘</div><strong>Advanced Tools</strong><span>Coin comparison, watchlist, hypothetical portfolio simulator and percentage calculator.</span><span class="ax-hub-link">Open Market Tools →</span></a></div></section><section id="explore">
+<section class="ax-platform-hub" id="ax-platform-hub" aria-label="AhplaX platform sections"><div class="ax-hub-heading"><div><div class="ax-hub-kicker">AhplaX Platform</div><h2>Market Data, Analytics &amp; Tools</h2><p>Explore the market, understand ecosystem activity and use research tools in one place.</p></div></div><div class="ax-hub-grid"><a class="ax-hub-card" href="#homepage-top100"><div class="ax-hub-icon">◈</div><strong>Crypto Market Data</strong><span>Rankings, live prices, market caps, trading volume, price changes and historical charts.</span><span class="ax-hub-link">Explore Market Data →</span></a><a class="ax-hub-card" href="dashboard.html"><div class="ax-hub-icon">▦</div><strong>Professional Analytics</strong><span>Market overview, sector performance, DeFi, stablecoins, network activity and ETF data.</span><span class="ax-hub-link">Open Analytics Dashboard →</span></a><a class="ax-hub-card" href="dashboard.html#market-tools"><div class="ax-hub-icon">⌘</div><strong>Advanced Tools</strong><span>Coin comparison, watchlist, hypothetical portfolio simulator and percentage calculator.</span><span class="ax-hub-link">Open Market Tools →</span></a></div></section><section id="explore">
     <h2 class="section-title">Explore Projects</h2>
     <p class="section-description">
         Discover cryptocurrency projects through independent research.
