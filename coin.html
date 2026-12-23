@@ -187,7 +187,7 @@ function mountTradingView(symbol,name){
  const note=$("tradingview-symbol-note");if(note)note.textContent="Default chart: "+tvSymbol+" · TradingView exchange data availability varies. Use the symbol search inside the chart if this pair is unavailable.";
 }
 const base="https://api.coinpaprika.com/v1/";
-let c,t,q,providerLabel="CoinPaprika";
+let c,t,q,coinLoreId=null,providerLabel="CoinPaprika";
 try{
  const res=await Promise.all([fetch(base+"coins/"+encodeURIComponent(id)),fetch(base+"tickers/"+encodeURIComponent(id)+"?quotes=USD")]);
  if(!res[0].ok||!res[1].ok)throw Error("CoinPaprika request failed ("+res[0].status+"/"+res[1].status+")");
@@ -225,6 +225,7 @@ try{
    ||searchData.find(x=>normalize(x.name)===nameKey)
    ||searchData.filter(x=>normalize(x.symbol)===normalize(tickerHint)).sort((a,b)=>(Number(a.rank)||999999)-(Number(b.rank)||999999))[0];
   if(!found||!found.id)throw Error("Asset data unavailable: this coin was not found by CoinLore search. Please try again later.");
+  coinLoreId=found.id;
   const [tickerPayload,infoPayload]=await Promise.all([
    fetch("https://api.coinlore.net/api/v2/ticker/?id="+encodeURIComponent(found.id),{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("CoinLore ticker HTTP "+r.status);return r.json();}),
    fetch("https://api.coinlore.net/api/v2/coin/info/?id="+encodeURIComponent(found.id),{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null)
@@ -268,23 +269,33 @@ async function loadHistory(days,canvasId,statusId){
    points=Array.isArray(rows)?rows.filter(x=>Number.isFinite(Number(x.price))):[];
    if(points.length<2)throw Error("CoinPaprika returned insufficient history");
   }catch(primaryHistoryError){
-   historySource="CoinGecko fallback";
-   const normalize=v=>String(v||"").trim().toLowerCase().replace(/[^a-z0-9]/g,"");
-   const guessedId=id.includes("-")?id.slice(id.indexOf("-")+1):id;
-   let geckoId=guessedId;
    try{
-    const sr=await fetch("https://api.coingecko.com/api/v3/search?query="+encodeURIComponent(t.symbol||c.symbol||c.name||id),{cache:"no-store"});
-    if(sr.ok){
-     const sd=await sr.json(),matches=Array.isArray(sd.coins)?sd.coins.filter(x=>normalize(x.symbol)===normalize(t.symbol||c.symbol)): [];
-     const exact=matches.find(x=>normalize(x.name)===normalize(c.name||t.name))||matches.sort((a,b)=>(a.market_cap_rank||999999)-(b.market_cap_rank||999999))[0];
-     if(exact&&exact.id)geckoId=exact.id;
-    }
-   }catch(mappingError){}
-   const gr=await fetch("https://api.coingecko.com/api/v3/coins/"+encodeURIComponent(geckoId)+"/market_chart?vs_currency=usd&days="+days+"&interval=daily",{cache:"no-store"});
-   if(!gr.ok)throw Error("CoinPaprika and CoinGecko historical data are unavailable for this asset.");
-   const gd=await gr.json();
-   points=Array.isArray(gd.prices)?gd.prices.map(p=>({timestamp:p[0],price:p[1]})).filter(x=>Number.isFinite(Number(x.price))):[];
-   if(points.length<2)throw Error("Not enough historical observations are available from either provider.");
+    historySource="CoinGecko fallback";
+    const normalize=v=>String(v||"").trim().toLowerCase().replace(/[^a-z0-9]/g,"");
+    const guessedId=id.includes("-")?id.slice(id.indexOf("-")+1):id;
+    let geckoId=guessedId;
+    try{
+     const sr=await fetch("https://api.coingecko.com/api/v3/search?query="+encodeURIComponent(t.symbol||c.symbol||c.name||id),{cache:"no-store"});
+     if(sr.ok){
+      const sd=await sr.json(),matches=Array.isArray(sd.coins)?sd.coins.filter(x=>normalize(x.symbol)===normalize(t.symbol||c.symbol)): [];
+      const exact=matches.find(x=>normalize(x.name)===normalize(c.name||t.name))||matches.sort((a,b)=>(a.market_cap_rank||999999)-(b.market_cap_rank||999999))[0];
+      if(exact&&exact.id)geckoId=exact.id;
+     }
+    }catch(mappingError){}
+    const gr=await fetch("https://api.coingecko.com/api/v3/coins/"+encodeURIComponent(geckoId)+"/market_chart?vs_currency=usd&days="+days+"&interval=daily",{cache:"no-store"});
+    if(!gr.ok)throw Error("CoinGecko history unavailable (HTTP "+gr.status+").");
+    const gd=await gr.json();
+    points=Array.isArray(gd.prices)?gd.prices.map(p=>({timestamp:p[0],price:p[1]})).filter(x=>Number.isFinite(Number(x.price))):[];
+    if(points.length<2)throw Error("CoinGecko returned insufficient historical observations.");
+   }catch(geckoHistoryError){
+    historySource="CoinLore fallback";
+    if(!coinLoreId)throw Error("All available historical data providers failed for this asset.");
+    const lr=await fetch("https://api.coinlore.net/api/v2/coin/ohlcv/?id="+encodeURIComponent(coinLoreId)+"&limit="+Math.max(30,days),{cache:"no-store"});
+    if(!lr.ok)throw Error("CoinLore historical data unavailable (HTTP "+lr.status+").");
+    const ld=await lr.json(),rows=Array.isArray(ld?.data)?ld.data:Array.isArray(ld)?ld:[];
+    points=rows.map(x=>({timestamp:x.timestamp??x.time??x.date,price:x.close??x.price})).filter(x=>Number.isFinite(Date.parse(x.timestamp))&&Number.isFinite(Number(x.price)));
+    if(points.length<2)throw Error("No sufficient CoinLore OHLCV history is available.");
+   }
   }
   const pointTime=p=>{const raw=p.timestamp??p.time??p.date; if(typeof raw==="number"||(typeof raw==="string"&&/^\d+(\.\d+)?$/.test(raw.trim())))return Number(raw)<1e12?Number(raw)*1000:Number(raw);return Date.parse(raw);};
   points=points.filter(p=>Number.isFinite(pointTime(p))&&Number.isFinite(Number(p.price))).sort((a,b)=>pointTime(a)-pointTime(b));
