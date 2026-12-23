@@ -344,6 +344,20 @@ footer{background:#080e19;border-top:1px solid var(--ax-line)!important;color:#8
 @media(prefers-reduced-motion:reduce){header nav#siteNav{scroll-behavior:auto!important;transition:none!important}}
 </style>
 
+
+<style id="ahplax-cmc-horizontal-mobile-nav">
+/* CMC-inspired single-row swipe navigation on phones. */
+@media(max-width:760px){
+ header{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;padding:10px 12px!important}
+ header .logo{flex:0 0 100%!important;font-size:23px!important;line-height:1.2}
+ header .menu-toggle{display:none!important}
+ header nav#siteNav,header.mobile-menu-open nav#siteNav{display:flex!important;order:2!important;flex:0 0 100%!important;width:100%!important;max-width:100%!important;min-width:0!important;height:auto!important;max-height:none!important;overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-x:contain;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-start!important;gap:7px!important;margin:0!important;padding:3px 1px 9px!important;position:static!important;transform:none!important;visibility:visible!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;white-space:nowrap!important;scrollbar-width:thin;scrollbar-color:#385675 transparent;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+ header nav#siteNav a{display:inline-flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:center!important;width:auto!important;min-height:34px!important;padding:7px 11px!important;margin:0!important;border:1px solid rgba(120,160,210,.2)!important;border-radius:7px!important;background:#101c2d!important;color:#c4d3e6!important;font-size:12px!important;line-height:1.2!important;white-space:nowrap!important;scroll-snap-align:start}
+ header nav#siteNav a:hover,header nav#siteNav a:focus-visible{background:#17314d!important;border-color:#3979ad!important;color:#fff!important}
+}
+@media(min-width:761px){header .menu-toggle{display:none!important}header nav#siteNav{display:flex!important}}
+</style>
+
 </head>
 
 <body>
