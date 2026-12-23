@@ -58,13 +58,32 @@ table{max-width:100%}
 }
 @media(min-width:761px){header nav#siteNav{display:flex!important}}
 
+
+/* AhplaX mobile slide-out navigation drawer */
+@media(max-width:760px){
+ header{position:relative!important;z-index:1202!important}
+ header .menu-toggle{display:inline-flex!important;align-items:center;justify-content:center;width:46px;height:44px;padding:0!important;font-size:0!important;border-radius:10px;background:#101c2d!important;border:1px solid rgba(90,160,255,.4)!important}
+ header .menu-toggle .menu-icon{font-size:25px!important}
+ header .menu-toggle span:last-child{display:none}
+ header nav#siteNav{display:flex!important;position:fixed!important;z-index:1204!important;top:0!important;left:0!important;bottom:0!important;width:min(84vw,330px)!important;max-height:100dvh!important;height:100dvh!important;box-sizing:border-box!important;padding:76px 14px 24px!important;margin:0!important;overflow-y:auto!important;overflow-x:hidden!important;flex-direction:column!important;align-items:stretch!important;gap:7px!important;background:#091321!important;border:0!important;border-right:1px solid rgba(90,160,255,.28)!important;border-radius:0 16px 16px 0!important;box-shadow:18px 0 45px rgba(0,0,0,.4)!important;white-space:normal!important;transform:translateX(-110%)!important;transition:transform .28s ease!important;visibility:hidden!important}
+ body.drawer-open header nav#siteNav{transform:translateX(0)!important;visibility:visible!important}
+ header nav#siteNav a{display:flex!important;align-items:center;min-height:46px!important;width:100%!important;box-sizing:border-box!important;padding:11px 13px!important;margin:0!important;border:1px solid rgba(120,160,210,.14)!important;border-radius:9px!important;white-space:normal!important;text-decoration:none!important;color:#e8f2ff!important;background:rgba(255,255,255,.025)!important}
+ header nav#siteNav a:active{background:rgba(56,165,255,.16)!important}
+ .drawer-overlay{display:block;position:fixed;inset:0;z-index:1203;background:rgba(0,0,0,.62);opacity:0;visibility:hidden;transition:opacity .28s ease,visibility .28s ease}
+ body.drawer-open .drawer-overlay{opacity:1;visibility:visible}
+ .drawer-close{position:absolute;top:16px;right:14px;width:42px;height:42px;border-radius:10px;border:1px solid rgba(120,160,210,.25);background:#14243a;color:#fff;font-size:25px;line-height:1;cursor:pointer}
+ body.drawer-open{overflow:hidden}
+}
+@media(min-width:761px){.drawer-overlay,.drawer-close{display:none!important}header nav#siteNav{display:flex!important;position:static!important;transform:none!important;visibility:visible!important;height:auto!important;max-height:none!important;width:auto!important}}
+@media(prefers-reduced-motion:reduce){header nav#siteNav,.drawer-overlay{transition:none!important}}
+
 </style><meta name="theme-color" content="#080d18">
 <meta property="og:title" content="FAQ | AhplaX">
 <meta property="og:description" content="Find answers about AhplaX crypto research, Trust Intelligence scores, evidence verification, and responsible use.">
 <meta property="og:type" content="website">
 </head><body>
 <header><a class="brand" href="index.html">AhplaX</a><button class="menu-toggle" id="menuToggle" type="button" aria-controls="siteNav" aria-expanded="false"><span class="menu-icon" aria-hidden="true">☰</span><span>Menu</span></button>
-<nav id="siteNav"><a href="index.html">Home</a><a href="dashboard.html">Dashboard</a><a href="comparison.html">Comparison</a><a href="methodology.html">Methodology</a><a href="evidence-database.html">Evidence Database</a><a href="risk-analysis.html">Risk Analysis</a></nav></header>
+<nav id="siteNav"><button class="drawer-close" id="drawerClose" type="button" aria-label="Close navigation">×</button><a href="index.html">Home</a><a href="dashboard.html">Dashboard</a><a href="comparison.html">Comparison</a><a href="methodology.html">Methodology</a><a href="evidence-database.html">Evidence Database</a><a href="risk-analysis.html">Risk Analysis</a></nav></header>
 <main><p class="eyebrow">Help & transparency</p><h1>Frequently Asked Questions</h1><p class="lead">Learn how AhplaX approaches crypto research, evidence quality, project comparisons and research status.</p>
 <section class="group"><h2>About AhplaX</h2>
 <div class="item"><h3>What is AhplaX?</h3><p>AhplaX is a Crypto Trust Intelligence research platform designed to organize evidence and explain project-related technology, security, decentralization, tokenomics, governance and ecosystem risks.</p></div>
@@ -86,13 +105,21 @@ table{max-width:100%}
 <div class="notice"><strong>Research integrity:</strong> AhplaX should not invent evidence, audits, team credentials, metrics or ratings. Unknown or unverified information must remain clearly identified as such.</div></main>
 <footer>AhplaX · Research Beyond The Market. · Educational research only.</footer><script>
 (function(){
- const header=document.querySelector('header'),toggle=document.getElementById('menuToggle'),nav=document.getElementById('siteNav');
- if(!header||!toggle||!nav)return;
- function closeMenu(){header.classList.remove('menu-open');toggle.setAttribute('aria-expanded','false');toggle.querySelector('.menu-icon').textContent='☰';}
- toggle.addEventListener('click',function(){const open=header.classList.toggle('menu-open');toggle.setAttribute('aria-expanded',String(open));toggle.querySelector('.menu-icon').textContent=open?'✕':'☰';});
- nav.addEventListener('click',function(e){if(e.target.closest('a'))closeMenu();});
- document.addEventListener('keydown',function(e){if(e.key==='Escape')closeMenu();});
- window.addEventListener('resize',function(){if(window.innerWidth>760)closeMenu();});
+ const header=document.querySelector('header');
+ const toggle=document.getElementById('menuToggle');
+ const nav=document.getElementById('siteNav');
+ const overlay=document.getElementById('drawerOverlay');
+ const close=document.getElementById('drawerClose');
+ if(!header||!toggle||!nav||!overlay||!close)return;
+ function openDrawer(){document.body.classList.add('drawer-open');toggle.setAttribute('aria-expanded','true');toggle.querySelector('.menu-icon').textContent='×';}
+ function closeDrawer(){document.body.classList.remove('drawer-open');toggle.setAttribute('aria-expanded','false');toggle.querySelector('.menu-icon').textContent='☰';}
+ toggle.addEventListener('click',function(){document.body.classList.contains('drawer-open')?closeDrawer():openDrawer();});
+ close.addEventListener('click',closeDrawer);
+ overlay.addEventListener('click',closeDrawer);
+ nav.addEventListener('click',function(e){if(e.target.closest('a'))closeDrawer();});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeDrawer();});
+ window.addEventListener('resize',function(){if(window.innerWidth>760)closeDrawer();});
 })();
 </script>
+<div class="drawer-overlay" id="drawerOverlay" aria-hidden="true"></div>
 </body></html>
