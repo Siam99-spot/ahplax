@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AhplaX | Research Dashboard</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#080d18;color:#fff;line-height:1.6}
+header{padding:20px 7%;border-bottom:1px solid #1d2940;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{font-size:27px;font-weight:700;color:#38a5ff;text-decoration:none}
+nav{display:flex;gap:18px;flex-wrap:wrap}
+nav a{color:#aab6ca;text-decoration:none;font-size:14px}
+nav a:hover,.link{color:#38a5ff}
+main{max-width:1180px;margin:auto;padding:48px 22px 80px}
+.eyebrow{color:#38a5ff;text-transform:uppercase;letter-spacing:2px;font-size:12px;font-weight:bold}
+h1{font-size:clamp(32px,5vw,48px);margin:10px 0}
+.sub{color:#aab6ca;max-width:720px}
+.notice{margin:26px 0;padding:15px 18px;border:1px solid #34425a;border-radius:10px;background:#101a2c;color:#c5d0e0;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px;margin:26px 0 38px}
+.card{background:#101a2c;border:1px solid #24344d;border-radius:12px;padding:22px}
+.card h2{font-size:17px;color:#cbd7e8;margin-bottom:10px}
+.value{font-size:26px;font-weight:700;color:#38a5ff}
+.small{font-size:13px;color:#93a2b8;margin-top:6px}
+section{margin-top:42px}
+h2.section{font-size:25px;margin-bottom:8px}
+table{width:100%;border-collapse:collapse;margin-top:18px;background:#101a2c;border:1px solid #24344d;border-radius:10px;overflow:hidden}
+th,td{text-align:left;padding:15px;border-bottom:1px solid #24344d;font-size:14px}
+th{color:#8fbfff;background:#13213a}
+td{color:#c3cede}
+.status{color:#f2c879;font-weight:bold}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.btn{display:inline-block;padding:11px 16px;border-radius:7px;background:#168cff;color:white;text-decoration:none;font-weight:bold;font-size:14px}
+.btn.secondary{background:#14233a;border:1px solid #2b4263}
+footer{border-top:1px solid #1d2940;padding:24px 7%;text-align:center;color:#8190a7;font-size:13px}
+@media(max-width:650px){header{justify-content:center}nav{justify-content:center}table{display:block;overflow-x:auto;white-space:nowrap}}
+</style>
+</head>
+<body>
+<header>
+<a class="brand" href="index.html">AhplaX</a>
+<nav>
+<a href="index.html">Home</a>
+<a href="methodology.html">Methodology</a>
+<a href="evidence.html">Evidence Collection</a>
+<a href="evidence-database.html">Evidence Database</a>
+</nav>
+</header>
+<main>
+<p class="eyebrow">Crypto Trust Intelligence</p>
+<h1>Research Dashboard</h1>
+<p class="sub">A structured overview of project research, evidence review progress, and assessment coverage.</p>
+<div class="notice">Research status only. This dashboard does not provide investment advice, trading signals, or a declaration that any asset is safe. Unknown or unreviewed information remains clearly marked.</div>
+<div class="grid">
+<article class="card"><h2>Projects Listed</h2><div class="value">03</div><p class="small">Bitcoin · Ethereum · Solana</p></article>
+<article class="card"><h2>Published Methodology</h2><div class="value">01</div><p class="small">Five weighted research categories</p></article>
+<article class="card"><h2>Evidence Records</h2><div class="value">07</div><p class="small">Starter sources listed in the database</p></article>
+<article class="card"><h2>Completed Independent Reviews</h2><div class="value">0</div><p class="small">No completed reviews currently recorded</p></article>
+</div>
+<section>
+<h2 class="section">Project Research Status</h2>
+<p class="sub">Current publication status across the three listed projects.</p>
+<table>
+<thead><tr><th>Project</th><th>Research page</th><th>Trust assessment</th><th>Evidence review</th></tr></thead>
+<tbody>
+<tr><td>Bitcoin (BTC)</td><td><a class="link" href="bitcoin.html">Open research</a></td><td class="status">Not Yet Rated</td><td class="status">Review Pending</td></tr>
+<tr><td>Ethereum (ETH)</td><td><a class="link" href="ethereum.html">Open research</a></td><td class="status">Not Yet Rated</td><td class="status">Review Pending</td></tr>
+<tr><td>Solana (SOL)</td><td><a class="link" href="solana.html">Open research</a></td><td class="status">Not Yet Rated</td><td class="status">Review Pending</td></tr>
+</tbody>
+</table>
+</section>
+<section>
+<h2 class="section">Research Framework</h2>
+<div class="grid">
+<article class="card"><h2>Technology & Protocol</h2><div class="value">20%</div><p class="small">Architecture, design, and technical documentation.</p></article>
+<article class="card"><h2>Network Security</h2><div class="value">25%</div><p class="small">Security design, incidents, and independent evidence.</p></article>
+<article class="card"><h2>Decentralization</h2><div class="value">20%</div><p class="small">Validator or node distribution and control considerations.</p></article>
+<article class="card"><h2>Transparency & Governance</h2><div class="value">15%</div><p class="small">Disclosure, decision-making, and accountability.</p></article>
+<article class="card"><h2>Ecosystem & Development</h2><div class="value">20%</div><p class="small">Development activity and ecosystem evidence.</p></article>
+</div>
+<div class="actions">
+<a class="btn" href="methodology.html">Read Scoring Methodology</a>
+<a class="btn secondary" href="evidence-database.html">Open Evidence Database</a>
+<a class="btn secondary" href="evidence.html">Evidence Collection Guide</a>
+</div>
+</section>
+</main>
+<footer>AhplaX · Research Beyond The Market. · Educational research only.</footer>
+</body>
+</html>
