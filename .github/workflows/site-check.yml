@@ -1,0 +1,82 @@
+name: AhplaX Site Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  static-site-check:
+    name: Static site integrity
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Validate HTML pages, sitemap and deployment files
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          from urllib.parse import urlparse
+          import re
+          import xml.etree.ElementTree as ET
+
+          class SafeHTMLParser(HTMLParser):
+              pass
+
+          pages = sorted(Path(".").glob("*.html"))
+          if not pages:
+              raise SystemExit("FAIL: no HTML pages found")
+
+          for page in pages:
+              source = page.read_text(encoding="utf-8")
+              if len(re.findall(r"<html\\b", source, re.I)) != 1:
+                  raise SystemExit(f"FAIL: {page} must contain exactly one <html> element")
+              if len(re.findall(r"</html\\s*>", source, re.I)) != 1:
+                  raise SystemExit(f"FAIL: {page} must contain exactly one closing </html>")
+              if not re.search(r"<title(?:\\s|>)", source, re.I):
+                  raise SystemExit(f"FAIL: {page} is missing a title")
+              if not re.search(r'<meta\\s+[^>]*name=["\\']viewport["\\']', source, re.I):
+                  raise SystemExit(f"FAIL: {page} is missing the mobile viewport meta tag")
+              parser = SafeHTMLParser()
+              parser.feed(source)
+              parser.close()
+
+          sitemap_path = Path("sitemap.xml")
+          if not sitemap_path.is_file():
+              raise SystemExit("FAIL: sitemap.xml is missing")
+          root = ET.parse(sitemap_path).getroot()
+          ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+          locations = [node.text.strip() for node in root.findall("sm:url/sm:loc", ns) if node.text]
+          if not locations or len(locations) != len(set(locations)):
+              raise SystemExit("FAIL: sitemap URLs are empty or duplicated")
+
+          prefix = "/ahplax/"
+          for location in locations:
+              parsed = urlparse(location)
+              if parsed.netloc != "siam99-spot.github.io" or not parsed.path.startswith(prefix):
+                  raise SystemExit(f"FAIL: unexpected sitemap URL: {location}")
+              relative = parsed.path[len(prefix):]
+              target = Path(relative or "index.html")
+              if target.is_dir():
+                  target = target / "index.html"
+              if not target.is_file():
+                  raise SystemExit(f"FAIL: sitemap target does not exist: {target}")
+
+          robots = Path("robots.txt")
+          if not robots.is_file() or "Sitemap: https://siam99-spot.github.io/ahplax/sitemap.xml" not in robots.read_text(encoding="utf-8"):
+              raise SystemExit("FAIL: robots.txt does not advertise the project sitemap")
+
+          if not Path("assets/ahplax-market-ui.css").is_file():
+              raise SystemExit("FAIL: shared market UI stylesheet is missing")
+
+          print(f"PASS: {len(pages)} HTML pages parsed and passed structural checks")
+          print(f"PASS: {len(locations)} unique sitemap URLs point to existing files")
+          print("PASS: robots.txt and shared stylesheet are present")
+          PY
