@@ -451,10 +451,14 @@ footer{background:#080e19;border-top:1px solid var(--ax-line)!important;color:#8
   if (!container || !status || !refresh) return;
   const money = value => new Intl.NumberFormat("en-US", {style:"currency",currency:"USD",maximumFractionDigits:value<1?6:2}).format(value);
   const compact = value => {
-    const n=Number(value); if(value===null||value===undefined||!Number.isFinite(n))return "—";
-    const abs=Math.abs(n),unit=abs>=1e12?1e12:abs>=1e9?1e9:abs>=1e6?1e6:1;
-    const suffix=unit===1e12?"T":unit===1e9?"B":unit===1e6?"M":"";
-    return "$"+(n/unit).toFixed(2).replace(/\\.?0+$/,"")+suffix;
+    if(value===null||value===undefined||value==="")return "—";
+    const n=Number(value);if(!Number.isFinite(n))return "—";
+    const abs=Math.abs(n);
+    if(abs>=1e12)return "$"+(n/1e12).toFixed(2)+"T";
+    if(abs>=1e9)return "$"+(n/1e9).toFixed(2)+"B";
+    if(abs>=1e6)return "$"+(n/1e6).toFixed(2)+"M";
+    if(abs>=1e3)return "$"+(n/1e3).toFixed(2)+"K";
+    return "$"+n.toFixed(2);
   };
   async function loadGlobalMarket(){
     const cap=document.getElementById("global-market-cap"),volume=document.getElementById("global-trading-volume");
