@@ -101,7 +101,11 @@ async function load(){
   }
   coins=data.filter(c=>Number(c.rank)>0).sort((a,b)=>a.rank-b.rank).slice(0,100);
   if(!coins.length)throw new Error('No ranked coins returned');
-  if(globalData){$('global-cap').textContent=money(globalData.market_cap_usd);$('global-volume').textContent=money(globalData.volume_24h_usd);$('btc-dom').textContent=Number.isFinite(Number(globalData.bitcoin_dominance_percentage))?num(globalData.bitcoin_dominance_percentage,2)+'%':'—';$('crypto-count').textContent=num(globalData.cryptocurrencies_number,0);if(globalData.market_cap_change_24h!==undefined){$('global-change').textContent=pct(globalData.market_cap_change_24h)+' 24h';$('global-change').className='foot '+(Number(globalData.market_cap_change_24h)>=0?'green':'red');}}
+  if(globalData){$('global-cap').textContent=money(globalData.market_cap_usd);$('global-volume').textContent=money(globalData.volume_24h_usd);$('btc-dom').textContent=Number.isFinite(Number(globalData.bitcoin_dominance_percentage))?num(globalData.bitcoin_dominance_percentage,2)+'%':'—';$('crypto-count').textContent=num(globalData.cryptocurrencies_number,0);}
+  let capChange=Number(globalData?.market_cap_change_24h);
+  if(!Number.isFinite(capChange)){try{const cg=await getJson('https://api.coingecko.com/api/v3/global');capChange=Number(cg?.data?.market_cap_change_percentage_24h_usd);}catch(_){capChange=NaN;}}
+  if(Number.isFinite(capChange)){$('global-change').textContent=(capChange>0?'▲ ':capChange<0?'▼ ':'')+pct(capChange)+' · 24h';$('global-change').className='foot '+(capChange>0?'green':capChange<0?'red':'');}
+  else{$('global-change').textContent='24h change unavailable';$('global-change').className='foot';}
   render();const sourceTime=coins.map(c=>Date.parse(c.last_updated||'')).filter(Number.isFinite).sort((a,b)=>b-a)[0];$('live-status').textContent=source+' · '+(sourceTime?new Date(sourceTime).toLocaleTimeString()+' source update':'checked '+new Date().toLocaleTimeString());
  }catch(e){$('live-status').textContent='Market data unavailable';if(!coins.length){rows.innerHTML='<tr><td colspan="11" class="status">Market data is temporarily unavailable. Check internet and press Refresh.</td></tr>';$('result-count').textContent='Data feed error: '+e.message;}}
  finally{busy=false;refresh.disabled=false;refresh.textContent='↻ Refresh';}
