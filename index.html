@@ -406,9 +406,10 @@ footer{background:#080e19;border-top:1px solid var(--ax-line)!important;color:#8
     if(g){
       set("snapshot-market-cap",compact(g.market_cap_usd));set("snapshot-volume",compact(g.volume_24h_usd));
       set("snapshot-btc-dom",Number.isFinite(Number(g.bitcoin_dominance_percentage))?Number(g.bitcoin_dominance_percentage).toFixed(2)+"%":"Unavailable");
-      set("snapshot-eth-dom",Number.isFinite(Number(g.ethereum_dominance_percentage))?Number(g.ethereum_dominance_percentage).toFixed(2)+"%":"Unavailable");
       set("snapshot-market-change",pct(g.market_cap_change_24h));
       set("snapshot-volume-change",pct(g.volume_24h_change_24h));
+      try{const cg=(await get("https://api.coingecko.com/api/v3/global")).data||{};const eth=cg.market_cap_percentage?.eth;if(Number.isFinite(Number(eth)))set("snapshot-eth-dom",Number(eth).toFixed(2)+"%");else set("snapshot-eth-dom","Unavailable");}
+      catch(e){set("snapshot-eth-dom",Number.isFinite(Number(g.ethereum_dominance_percentage))?Number(g.ethereum_dominance_percentage).toFixed(2)+"%":"Unavailable");}
       return source;
     }
     ["snapshot-market-cap","snapshot-volume","snapshot-btc-dom","snapshot-eth-dom"].forEach(id=>set(id,"Unavailable"));
