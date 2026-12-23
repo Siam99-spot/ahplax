@@ -460,6 +460,16 @@ const ahplaxLiveFetch=(url,options={})=>{const controller=new AbortController();
     if(abs>=1e3)return "$"+(n/1e3).toFixed(2)+"K";
     return "$"+n.toFixed(2);
   };
+  const compactGlobalValue = value => {
+    const n = Number(value);
+    if (value === null || value === undefined || value === "" || !Number.isFinite(n)) return "—";
+    const abs = Math.abs(n);
+    if (abs >= 1e12) return "$" + (n / 1e12).toFixed(2) + "T";
+    if (abs >= 1e9) return "$" + (n / 1e9).toFixed(2) + "B";
+    if (abs >= 1e6) return "$" + (n / 1e6).toFixed(2) + "M";
+    if (abs >= 1e3) return "$" + (n / 1e3).toFixed(2) + "K";
+    return "$" + n.toFixed(2);
+  };
   async function loadGlobalMarket(){
     const cap=document.getElementById("global-market-cap"),volume=document.getElementById("global-trading-volume");
     if(!cap||!volume)return;
@@ -474,7 +484,7 @@ const ahplaxLiveFetch=(url,options={})=>{const controller=new AbortController();
         if(!r.ok)throw Error("Global market data unavailable");
         const g=(await r.json()).data||{};data={market_cap:g.total_market_cap?.usd,volume:g.total_volume?.usd};
       }
-      cap.textContent=compact(data.market_cap);volume.textContent=compact(data.volume);
+      cap.textContent=compactGlobalValue(data.market_cap);volume.textContent=compactGlobalValue(data.volume);
     }catch(e){cap.textContent="Unavailable";volume.textContent="Unavailable";}
   }
   function makeCard(asset, quote) {
