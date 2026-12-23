@@ -1,0 +1,56 @@
+/* AhplaX Market Intelligence UI — CoinMarketCap-inspired, original design */
+:root{--ax-bg:#070d18;--ax-surface:#0d1727;--ax-surface2:#111f32;--ax-line:#20334c;--ax-text:#edf4ff;--ax-muted:#91a4bd;--ax-blue:#3b9cff;--ax-green:#21c994;--ax-red:#f16b7d}
+html{background:var(--ax-bg);scroll-behavior:smooth}
+body{background:radial-gradient(ellipse at 50% -360px,rgba(31,91,151,.24),transparent 65%),var(--ax-bg)!important;color:var(--ax-text)!important;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif!important}
+header{position:sticky!important;top:0!important;z-index:1000!important;background:rgba(7,13,24,.94)!important;backdrop-filter:blur(18px)!important;border-bottom:1px solid var(--ax-line)!important;box-shadow:0 8px 28px rgba(0,0,0,.16)}
+header .head{width:100%;max-width:1480px;margin:0 auto;padding:13px 24px!important;display:flex;align-items:center;gap:25px}
+.logo,.brand{color:#65b8ff!important;font-weight:850!important;letter-spacing:-.8px}
+header nav,nav#siteNav{display:flex;align-items:center;gap:4px}
+header nav a,nav#siteNav a{color:#a9bad0!important;text-decoration:none!important;font-size:12px!important;font-weight:650;padding:9px 10px!important;border:1px solid transparent!important;border-radius:8px!important;transition:background .18s,border-color .18s,color .18s}
+header nav a:hover,nav#siteNav a:hover,header nav a.active{background:#142942!important;border-color:#25496d!important;color:#f2f8ff!important}
+main{width:min(100% - 48px,1440px)!important;max-width:1440px!important;margin:0 auto!important;padding-top:34px!important;padding-bottom:72px!important}
+section{scroll-margin-top:100px}
+h1,h2,h3,h4{color:#f0f6ff;letter-spacing:-.55px}
+h1{font-weight:850!important;letter-spacing:-1.5px!important}
+p{color:var(--ax-muted)}
+section,.panel,.card,.project-card,.metric,.market-card,.notice,.stat,.feature,.faq,.item,.box{border-color:var(--ax-line)!important}
+.panel,.card,.project-card,.metric,.market-card,.stat,.feature,.faq,.item{background:linear-gradient(145deg,rgba(17,31,50,.98),rgba(10,20,34,.98))!important;border:1px solid var(--ax-line)!important;border-radius:14px!important;box-shadow:0 10px 30px rgba(0,0,0,.12)}
+.project-card,.card,.metric,.market-card{transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.project-card:hover,.card:hover,.metric:hover,.market-card:hover{border-color:#3979ad!important;box-shadow:0 14px 34px rgba(0,0,0,.22)}
+button,.button,.btn{border-radius:9px!important;font-weight:700!important;transition:filter .18s,transform .18s}
+button:not(.tab){cursor:pointer}
+button:hover,.button:hover,.btn:hover{filter:brightness(1.12)}
+input,select,textarea{background:#091525!important;color:var(--ax-text)!important;border:1px solid #2a405d!important;border-radius:9px!important}
+input:focus,select:focus,textarea:focus{outline:none!important;border-color:var(--ax-blue)!important;box-shadow:0 0 0 3px rgba(59,156,255,.12)!important}
+table{border-collapse:collapse}
+th{background:#14253a!important;color:#9db2cc!important;font-size:11px!important;letter-spacing:.55px;text-transform:uppercase}
+td{border-color:#203149!important}
+tbody tr:hover{background:rgba(45,104,157,.12)!important}
+a{transition:color .18s}
+footer{background:rgba(5,10,18,.55);border-top:1px solid var(--ax-line)!important;color:#8295ad!important}
+.hero{position:relative}
+.hero button,.market-refresh,.refresh{background:linear-gradient(135deg,#238ee9,#1769bd)!important;border:1px solid #399be9!important;box-shadow:0 7px 18px rgba(22,120,207,.18)}
+.market-dashboard,.projects,.grid,.cards,.metrics,.features{gap:16px}
+@media(max-width:760px){
+ header{position:sticky!important}
+ header .head{display:flex!important;flex-wrap:wrap!important;gap:9px!important;padding:11px 14px!important}
+ header .brand,.logo{font-size:23px!important;margin:0!important}
+ header nav,header nav#siteNav,nav#siteNav{display:flex!important;position:static!important;inset:auto!important;transform:none!important;visibility:visible!important;order:3!important;flex:0 0 calc(100% + 28px)!important;width:calc(100% + 28px)!important;max-width:none!important;height:auto!important;max-height:none!important;margin:0 -14px -11px!important;padding:8px 14px 10px!important;overflow-x:auto!important;overflow-y:hidden!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:7px!important;white-space:nowrap!important;background:transparent!important;border:0!important;box-shadow:none!important;scrollbar-width:none!important;-webkit-overflow-scrolling:touch}
+ header nav::-webkit-scrollbar,nav#siteNav::-webkit-scrollbar{display:none}
+ header nav a,header nav#siteNav a,nav#siteNav a{flex:0 0 auto!important;min-height:35px!important;padding:7px 10px!important;font-size:11px!important;white-space:nowrap!important;border:1px solid rgba(112,154,199,.18)!important;border-radius:8px!important;background:#0d1b2c!important}
+ header .menu-toggle,.drawer-overlay,.drawer-close{display:none!important}
+ main{width:100%!important;padding:23px 14px 50px!important}
+ .hero{padding:48px 12px!important}
+ h1{font-size:clamp(28px,7vw,40px)!important;line-height:1.12!important}
+ section{padding:34px 0!important}
+ .stats,.market-dashboard,.projects,.grid,.cards,.metrics,.features{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+ .panel,.card,.project-card,.metric,.market-card,.stat{padding:13px!important;border-radius:11px!important}
+ .table-wrap,.table-container,.scroll{max-width:100%;overflow-x:auto!important;-webkit-overflow-scrolling:touch}
+ table{min-width:700px}
+}
+@media(max-width:430px){
+ main{padding-left:11px!important;padding-right:11px!important}
+ .stats,.market-dashboard,.projects,.grid,.cards,.metrics,.features{grid-template-columns:1fr!important}
+ .hero{padding:38px 8px!important}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
