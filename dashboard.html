@@ -183,6 +183,7 @@ footer{background:#080e19;border-top:1px solid var(--ax-line)!important;color:#8
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
 </style>
 <link rel="stylesheet" href="assets/ahplax-market-ui.css?v=2">
+<style id="ahplax-table-scroll">.table-container{width:100%;max-width:100%;min-width:0;overflow-x:auto;-webkit-overflow-scrolling:touch}.table-container table{width:100%;min-width:640px}@media(min-width:761px){.table-container table{min-width:0}}</style>
 </head>
 <body>
 <header>
@@ -217,14 +218,14 @@ footer{background:#080e19;border-top:1px solid var(--ax-line)!important;color:#8
 <section>
 <h2 class="section">Project Research Status</h2>
 <p class="sub">Current publication status across the three listed projects.</p>
-<table>
+<div class="table-container"><table>
 <thead><tr><th>Project</th><th>Research page</th><th>Trust assessment</th><th>Evidence review</th></tr></thead>
 <tbody>
 <tr><td>Bitcoin (BTC)</td><td><a class="link" href="bitcoin.html">Open research</a></td><td class="status">Not Yet Rated</td><td class="status">Limited Source Review</td></tr>
 <tr><td>Ethereum (ETH)</td><td><a class="link" href="ethereum.html">Open research</a></td><td class="status">Not Yet Rated</td><td class="status">Limited Source Review</td></tr>
 <tr><td>Solana (SOL)</td><td><a class="link" href="solana.html">Open research</a></td><td class="status">Not Yet Rated</td><td class="status">Limited Source Review</td></tr>
 </tbody>
-</table>
+</table></div>
 </section>
 <section>
 <h2 class="section">Market Intelligence</h2>
@@ -255,13 +256,13 @@ footer{background:#080e19;border-top:1px solid var(--ax-line)!important;color:#8
 <section>
 <h2 class="section">Project Comparison Snapshot</h2>
 <p class="sub">Current evidence coverage. These statuses are not project rankings or safety judgments.</p>
-<table>
+<div class="table-container"><table>
 <thead><tr><th>Project</th><th>Trust assessment</th><th>Evidence review</th><th>Research page</th></tr></thead>
 <tbody>
 <tr><td>Bitcoin (BTC)</td><td class="status">Not Yet Rated</td><td class="status">Limited Source Review</td><td><a class="link" href="bitcoin.html">Open research</a></td></tr>
 <tr><td>Ethereum (ETH)</td><td class="status">Not Yet Rated</td><td class="status">Limited Source Review</td><td><a class="link" href="ethereum.html">Open research</a></td></tr>
 <tr><td>Solana (SOL)</td><td class="status">Not Yet Rated</td><td class="status">Limited Source Review</td><td><a class="link" href="solana.html">Open research</a></td></tr>
-</tbody></table>
+</tbody></table></div>
 <div class="actions"><a class="btn secondary" href="comparison.html">Full Project Comparison</a><a class="btn secondary" href="risk-analysis.html">Risk Analysis Framework</a></div>
 </section>
 </main>
