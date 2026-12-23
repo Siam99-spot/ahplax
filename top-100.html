@@ -116,10 +116,14 @@ footer{border-top:1px solid #1d2940;padding:22px;text-align:center;color:#8190a7
    const key=sort.value;
    const visible=coins.filter(c=>(c.name+" "+c.symbol).toLowerCase().includes(q)).sort((a,b)=>{
      if(key==="rank")return Number(a.rank)-Number(b.rank);
-     const av=key==="price"||key==="market_cap"||key==="volume_24h"||key==="percent_change_24h"||key==="percent_change_7d"?Number((c=>c&&c.USD?c.USD[key]:null)(a.quotes)):Number(a[key]);
-     const bv=Number((c=>c&&c.USD?c.USD[key]:null)(b.quotes));
-     if(!Number.isFinite(av))return 1;if(!Number.isFinite(bv))return -1;
-     return bv-av;
+     const rawA=key==="rank"?a.rank:(a.quotes&&a.quotes.USD?a.quotes.USD[key]:null);
+     const rawB=key==="rank"?b.rank:(b.quotes&&b.quotes.USD?b.quotes.USD[key]:null);
+     const av=rawA===null||rawA===undefined||rawA===""?NaN:Number(rawA);
+     const bv=rawB===null||rawB===undefined||rawB===""?NaN:Number(rawB);
+     if(!Number.isFinite(av)&&!Number.isFinite(bv))return 0;
+     if(!Number.isFinite(av))return 1;
+     if(!Number.isFinite(bv))return -1;
+     return key==="rank"?av-bv:bv-av;
    });
    const fragment=document.createDocumentFragment();
    visible.forEach(c=>{
