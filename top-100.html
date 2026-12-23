@@ -34,7 +34,7 @@ const TICKERS='https://api.coinpaprika.com/v1/tickers?quotes=USD&limit=100',GLOB
 const $=id=>document.getElementById(id),rows=$('coin-rows'),search=$('search'),sort=$('sort'),refresh=$('refresh'),metric=$('chart-metric'),canvas=$('market-chart');
 let coins=[],filter='all',busy=false,activeSource='market data providers';
 const num=(v,d=2)=>Number.isFinite(Number(v))?Number(v).toLocaleString('en-US',{maximumFractionDigits:d}):'—';
-const money=v=>Number.isFinite(Number(v))?'const short=v=>Number.isFinite(Number(v))?new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:2}).format(v):'—';
+const money=v=>Number.isFinite(Number(v))?'
 const pct=v=>Number.isFinite(Number(v))?((Number(v)>0?'+':'')+num(v,2)+'%'):'—';
 const metricVal=(c,k)=>k==='price'?c.quotes?.USD?.price:k==='market_cap'?c.quotes?.USD?.market_cap:k==='volume_24h'?c.quotes?.USD?.volume_24h:k==='percent_change_24h'?c.quotes?.USD?.percent_change_24h:k==='percent_change_7d'?c.quotes?.USD?.percent_change_7d:c.rank;
 function sparkline(values){
@@ -162,7 +162,7 @@ metric.addEventListener('change',draw);refresh.addEventListener('click',load);wi
 load();setInterval(()=>{if(!document.hidden)load();},300000);
 })();
 </script></body></html>+num(v,Number(v)<.01?8:2):'—';
-const compactMoney=v=>{const n=Number(v);if(!Number.isFinite(n))return '—';const a=Math.abs(n);const unit=a>=1e12?'T':a>=1e9?'B':a>=1e6?'M':null;return unit?'const short=v=>Number.isFinite(Number(v))?new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:2}).format(v):'—';
+const compactMoney=v=>{const n=Number(v);if(!Number.isFinite(n))return '—';const a=Math.abs(n);const unit=a>=1e12?'T':a>=1e9?'B':a>=1e6?'M':null;return unit?'
 const pct=v=>Number.isFinite(Number(v))?((Number(v)>0?'+':'')+num(v,2)+'%'):'—';
 const metricVal=(c,k)=>k==='price'?c.quotes?.USD?.price:k==='market_cap'?c.quotes?.USD?.market_cap:k==='volume_24h'?c.quotes?.USD?.volume_24h:k==='percent_change_24h'?c.quotes?.USD?.percent_change_24h:k==='percent_change_7d'?c.quotes?.USD?.percent_change_7d:c.rank;
 function sparkline(values){
@@ -290,7 +290,7 @@ metric.addEventListener('change',draw);refresh.addEventListener('click',load);wi
 load();setInterval(()=>{if(!document.hidden)load();},300000);
 })();
 </script></body></html>+(n/(unit==='T'?1e12:unit==='B'?1e9:1e6)).toFixed(2)+unit:money(n)};
-const short=v=>Number.isFinite(Number(v))?new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:2}).format(v):'—';
+
 const pct=v=>Number.isFinite(Number(v))?((Number(v)>0?'+':'')+num(v,2)+'%'):'—';
 const metricVal=(c,k)=>k==='price'?c.quotes?.USD?.price:k==='market_cap'?c.quotes?.USD?.market_cap:k==='volume_24h'?c.quotes?.USD?.volume_24h:k==='percent_change_24h'?c.quotes?.USD?.percent_change_24h:k==='percent_change_7d'?c.quotes?.USD?.percent_change_7d:c.rank;
 function sparkline(values){
