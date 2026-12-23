@@ -359,12 +359,18 @@ footer{background:#080e19;border-top:1px solid var(--ax-line)!important;color:#8
 </style>
 
 <link rel="stylesheet" href="assets/ahplax-platform.css?v=2">
+<link rel="icon" type="image/svg+xml" href="assets/ahplax-ax-logo.svg">
+<style id="ahplax-ax-logo-style">
+.ax-logo-link{display:flex!important;align-items:center;flex:0 0 auto;text-decoration:none}
+.ax-logo-link img{display:block;width:76px;height:48px;object-fit:contain;filter:drop-shadow(0 0 8px rgba(0,217,245,.22))}
+@media(max-width:600px){.ax-logo-link img{width:64px;height:42px}}
+</style>
 </head>
 
 <body>
 
 <header>
-    <div class="logo">AhplaX</div>
+    <a class="logo ax-logo-link" href="index.html" aria-label="AhplaX Home"><img src="assets/ahplax-ax-logo.svg" alt="AhplaX AX logo"></a>
 
     <button class="menu-toggle" id="mobileMenuToggle" type="button" aria-controls="siteNav" aria-expanded="false" aria-label="Open navigation menu"><span aria-hidden="true">☰</span><span>Menu</span></button>
     <nav id="siteNav" aria-label="Main navigation">
