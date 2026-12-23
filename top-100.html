@@ -1,309 +1,85 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Top 100 Coins | AhplaX</title>
-<meta name="description" content="Explore the top 100 cryptocurrencies by market rank with live price, market capitalization, trading volume and 24-hour change data.">
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crypto Market Overview & Top 100 | AhplaX</title>
+<meta name="description" content="Live global crypto market statistics and top 100 cryptocurrency prices, market caps and trading volumes.">
 <meta name="theme-color" content="#080d18">
-<meta property="og:title" content="Top 100 Coins | AhplaX">
-<meta property="og:description" content="Explore the top 100 cryptocurrencies by market rank with live market data.">
-<meta property="og:type" content="website">
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Arial,Helvetica,sans-serif;background:#080d18;color:#f4f7ff;line-height:1.6}
-header{padding:20px 7%;border-bottom:1px solid #1d2940;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
-.brand{font-size:27px;font-weight:800;color:#38a5ff;text-decoration:none}
-nav{display:flex;gap:16px;flex-wrap:wrap}
-nav a{color:#aab6ca;text-decoration:none;font-size:14px}
-nav a:hover,.coin-link{color:#38a5ff}
-main{max-width:1250px;margin:auto;padding:42px 22px 76px}
-.eyebrow{color:#38a5ff;text-transform:uppercase;letter-spacing:2px;font-size:12px;font-weight:bold}
-h1{font-size:clamp(32px,5vw,46px);margin:8px 0}
-.lead,.muted{color:#aab6ca}
-.notice{margin:22px 0;padding:15px 18px;background:#101a2c;border:1px solid #30415b;border-radius:10px;color:#c5d0e0;font-size:14px}
-.toolbar{display:flex;gap:12px;flex-wrap:wrap;margin:22px 0}
-input{flex:1;min-width:220px;padding:12px 14px;background:#101a2c;border:1px solid #30435f;border-radius:8px;color:#fff;font-size:14px}
-select{padding:12px 14px;background:#101a2c;border:1px solid #30435f;border-radius:8px;color:#fff;font-size:14px;min-width:190px}
-button{padding:12px 18px;background:#168cff;color:#fff;border:0;border-radius:8px;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.6;cursor:wait}
-.summary{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#93a2b8;font-size:13px;margin:12px 0}
-.table-wrap{overflow-x:auto;border:1px solid #24344d;border-radius:11px;background:#101a2c}
-table{width:100%;border-collapse:collapse;min-width:1450px}
-th,td{text-align:right;padding:13px 15px;border-bottom:1px solid #24344d;font-size:13px;white-space:nowrap}
-th{background:#13213a;color:#8fc5ff;font-size:12px;letter-spacing:.3px}
-th:nth-child(2),td:nth-child(2){text-align:left}
-td{color:#c5d0e0}
-tbody tr:hover{background:#14233a}
-.rank{color:#8b9bb2}
-.coin-name{font-weight:bold;color:#f4f7ff}
-.symbol{color:#8fa2bd;font-size:11px;margin-left:7px}
-.coin-cell{display:flex;align-items:center;gap:11px;min-width:190px}
-.coin-logo{width:30px;height:30px;flex:0 0 30px;border-radius:50%;object-fit:contain;background:#fff;padding:2px}
-.coin-fallback{width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center;border-radius:50%;background:#20334d;color:#a9d5ff;font-size:10px;font-weight:bold}
-.change{font-weight:bold}
-.up{color:#32d296}.down{color:#ff7a83}
-.state{text-align:center;padding:34px;color:#aab6ca}
-footer{border-top:1px solid #1d2940;padding:22px;text-align:center;color:#8190a7;font-size:13px}
-:focus-visible{outline:2px solid #55a8ff;outline-offset:3px}
-@media(max-width:650px){header{justify-content:center}nav{justify-content:center}main{padding:32px 14px 60px}.toolbar{flex-direction:column}input{min-width:0;width:100%}button{width:100%}}
-
-.chart-panel{margin:30px 0;padding:22px;background:#101a2c;border:1px solid #24344d;border-radius:12px}
-.chart-head{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap}
-.chart-head h2{font-size:21px;margin-bottom:5px}
-.chart-head .muted{font-size:13px;max-width:620px}
-.chart-control{display:grid;gap:5px;color:#aab6ca;font-size:12px}
-.chart-control select{min-width:210px}
-.chart-summary{color:#8fbfff;font-size:13px;margin:17px 0 8px}
-.chart-scroll{width:100%;overflow-x:auto;overflow-y:hidden;border:1px solid #24344d;border-radius:8px;background:#0b1423}
-#market-chart{display:block;height:330px}
-.chart-note{font-size:12px;margin-top:12px}
-@media(max-width:650px){.chart-panel{padding:15px}.chart-head{align-items:stretch}.chart-control select{width:100%}}
-
-
-/* AhplaX responsive mobile layout */
-html{width:100%;max-width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%;scroll-behavior:smooth}
-body{width:100%;max-width:100%;overflow-x:hidden}
-img,svg,video,canvas,iframe{max-width:100%}
-button,input,select,textarea{font:inherit;max-width:100%}
-button,a{touch-action:manipulation}
-a,button{ -webkit-tap-highlight-color:transparent}
-table{max-width:100%}
-@media(max-width:760px){
- header{padding:14px 16px!important;gap:12px!important;align-items:flex-start!important}
- header nav,nav{width:100%;max-width:100%;display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;gap:10px!important;padding:4px 0 9px!important;white-space:nowrap;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
- header nav a,nav a{flex:0 0 auto;white-space:nowrap;padding:7px 9px;border:1px solid rgba(120,160,210,.18);border-radius:7px}
- main{width:100%!important;max-width:100%!important;padding:24px 14px 48px!important;margin-left:auto!important;margin-right:auto!important}
- h1{font-size:clamp(26px,7vw,36px)!important;line-height:1.18!important;overflow-wrap:anywhere}
- h2{font-size:clamp(19px,5vw,25px)!important;line-height:1.25!important}
- p,li{overflow-wrap:anywhere}
- .grid,.cards,.metrics,.features,.projects{grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr))!important;gap:10px!important}
- .panel,.card,.metric,.notice{padding:13px!important;border-radius:10px!important}
- .hero{flex-wrap:wrap!important;gap:12px!important}
- .hero button{margin-left:0!important}
- .table-wrap,.table-container,.overflow-x,.comparison-table{width:100%;max-width:100%;overflow-x:auto!important;-webkit-overflow-scrolling:touch}
- table{display:block;width:100%;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch}
- th,td{padding:9px 10px!important;font-size:13px!important}
- input,select,textarea{width:100%;min-width:0;min-height:42px}
- button{min-height:42px;padding:10px 13px}
- iframe{width:100%!important;max-width:100%!important}
- .chart-container{max-width:100%;overflow-x:auto}
- footer{padding:18px 14px!important}
-}
-@media(max-width:420px){
- main{padding-left:12px!important;padding-right:12px!important}
- .grid,.cards,.metrics,.features,.projects{grid-template-columns:1fr!important}
- .hero img,.logo{max-width:52px}
- .metric strong{font-size:18px!important}
-}
-
-
-/* Mobile navigation: compact hamburger menu */
-.menu-toggle{display:none;align-items:center;justify-content:center;gap:9px;background:#101c2d;color:#fff;border:1px solid rgba(90,160,255,.35);border-radius:10px;padding:9px 13px;font-size:15px;font-weight:700;cursor:pointer}
-.menu-toggle .menu-icon{font-size:21px;line-height:1;color:#58b5ff}
-@media(max-width:760px){
- header{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;padding:13px 14px!important;position:relative;z-index:1000}
- header .menu-toggle{display:inline-flex;order:2;margin-left:auto;min-height:44px}
- header nav#siteNav{display:none!important;order:3;flex:0 0 100%!important;width:100%!important;max-height:70vh;overflow-y:auto!important;overflow-x:hidden!important;flex-direction:column!important;align-items:stretch!important;gap:5px!important;padding:10px!important;margin:0!important;background:#0b1422;border:1px solid rgba(90,160,255,.25);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.35);white-space:normal!important}
- header.menu-open nav#siteNav{display:flex!important}
- header nav#siteNav a{display:flex!important;align-items:center;min-height:43px;width:100%;box-sizing:border-box;padding:10px 12px!important;margin:0!important;border:1px solid rgba(120,160,210,.12);border-radius:8px;white-space:normal!important;text-decoration:none}
- header nav#siteNav a:active{background:rgba(56,165,255,.14)}
-}
-@media(min-width:761px){header nav#siteNav{display:flex!important}}
-
-
-/* AhplaX mobile slide-out navigation drawer */
-@media(max-width:760px){
- header{position:relative!important;z-index:1202!important}
- header .menu-toggle{display:inline-flex!important;align-items:center;justify-content:center;width:46px;height:44px;padding:0!important;font-size:0!important;border-radius:10px;background:#101c2d!important;border:1px solid rgba(90,160,255,.4)!important}
- header .menu-toggle .menu-icon{font-size:25px!important}
- header .menu-toggle span:last-child{display:none}
- header nav#siteNav{display:flex!important;position:fixed!important;z-index:1204!important;top:0!important;left:0!important;bottom:0!important;width:min(84vw,330px)!important;max-height:100dvh!important;height:100dvh!important;box-sizing:border-box!important;padding:76px 14px 24px!important;margin:0!important;overflow-y:auto!important;overflow-x:hidden!important;flex-direction:column!important;align-items:stretch!important;gap:7px!important;background:#091321!important;border:0!important;border-right:1px solid rgba(90,160,255,.28)!important;border-radius:0 16px 16px 0!important;box-shadow:18px 0 45px rgba(0,0,0,.4)!important;white-space:normal!important;transform:translateX(-110%)!important;transition:transform .28s ease!important;visibility:hidden!important}
- body.drawer-open header nav#siteNav{transform:translateX(0)!important;visibility:visible!important}
- header nav#siteNav a{display:flex!important;align-items:center;min-height:46px!important;width:100%!important;box-sizing:border-box!important;padding:11px 13px!important;margin:0!important;border:1px solid rgba(120,160,210,.14)!important;border-radius:9px!important;white-space:normal!important;text-decoration:none!important;color:#e8f2ff!important;background:rgba(255,255,255,.025)!important}
- header nav#siteNav a:active{background:rgba(56,165,255,.16)!important}
- .drawer-overlay{display:block;position:fixed;inset:0;z-index:1203;background:rgba(0,0,0,.62);opacity:0;visibility:hidden;transition:opacity .28s ease,visibility .28s ease}
- body.drawer-open .drawer-overlay{opacity:1;visibility:visible}
- .drawer-close{position:absolute;top:16px;right:14px;width:42px;height:42px;border-radius:10px;border:1px solid rgba(120,160,210,.25);background:#14243a;color:#fff;font-size:25px;line-height:1;cursor:pointer}
- body.drawer-open{overflow:hidden}
-}
-@media(min-width:761px){.drawer-overlay,.drawer-close{display:none!important}header nav#siteNav{display:flex!important;position:static!important;transform:none!important;visibility:visible!important;height:auto!important;max-height:none!important;width:auto!important}}
-@media(prefers-reduced-motion:reduce){header nav#siteNav,.drawer-overlay{transition:none!important}}
-
-
-/* AhplaX mobile swipe navigation bar */
-@media(max-width:760px){
- header{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;padding:12px 14px!important;position:relative!important}
- header .menu-toggle{display:none!important}
- header nav#siteNav{display:flex!important;position:relative!important;inset:auto!important;order:3!important;flex:0 0 calc(100% + 28px)!important;width:calc(100% + 28px)!important;max-width:none!important;height:auto!important;max-height:none!important;box-sizing:border-box!important;margin:0 -14px -12px!important;padding:9px 14px 12px!important;gap:8px!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-x:contain!important;-webkit-overflow-scrolling:touch!important;scroll-snap-type:x proximity!important;scrollbar-width:none!important;transform:none!important;visibility:visible!important;background:#081321!important;border:0!important;border-top:1px solid rgba(90,160,255,.18)!important;border-radius:0!important;box-shadow:none!important;white-space:nowrap!important}
- header nav#siteNav::-webkit-scrollbar{display:none!important}
- header nav#siteNav a{display:inline-flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:center!important;min-height:40px!important;width:auto!important;padding:9px 13px!important;margin:0!important;scroll-snap-align:start!important;white-space:nowrap!important;border:1px solid rgba(90,160,255,.22)!important;border-radius:9px!important;background:#101f32!important;color:#eaf3ff!important;font-size:13px!important;font-weight:600!important;text-decoration:none!important}
- header nav#siteNav a:active{background:#17395a!important;border-color:#38a5ff!important}
- .drawer-overlay,.drawer-close{display:none!important}
-}
-@media(min-width:761px){header nav#siteNav{transform:none!important;visibility:visible!important}}
-
-</style>
-<style id="ahplax-premium-redesign">
-:root{color-scheme:dark;--ax-bg:#070b14;--ax-panel:#0d1524;--ax-panel2:#111d30;--ax-line:rgba(137,171,218,.16);--ax-text:#edf4ff;--ax-muted:#9aabc3;--ax-blue:#55b4ff;--ax-cyan:#63e0ed;--ax-radius:18px}
-html{background:var(--ax-bg);scroll-behavior:smooth}
-body{background:radial-gradient(ellipse at 50% -18%,rgba(32,111,190,.16),transparent 43%),var(--ax-bg)!important;color:var(--ax-text)!important;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important;line-height:1.65;letter-spacing:.005em}
-header{background:rgba(7,12,22,.88)!important;border-bottom:1px solid var(--ax-line)!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);padding:17px clamp(16px,4vw,64px)!important;gap:18px!important}
-.logo,.brand{color:#8bcaff!important;font-weight:850!important;letter-spacing:-.045em;text-decoration:none;text-shadow:0 0 24px rgba(70,169,255,.18)}
-nav{gap:7px!important}
-nav a{color:#b4c3d8!important;border:1px solid transparent;border-radius:10px;padding:8px 10px;transition:background .2s,border-color .2s,color .2s}
-nav a:hover{color:#fff!important;background:rgba(76,166,255,.1);border-color:rgba(76,166,255,.22)}
-main{max-width:1320px!important;margin:0 auto!important;padding:clamp(26px,4vw,58px) clamp(14px,3vw,38px) 76px!important}
-h1,h2,h3{color:#f3f7ff;letter-spacing:-.035em;line-height:1.18}
-h1{font-weight:800!important;font-size:clamp(32px,5vw,54px)!important}
-h2{font-weight:750}
-p,.muted,.sub,.lead,.section-description{color:var(--ax-muted)}
-a{color:var(--ax-blue)}
-button{background:linear-gradient(135deg,#268df0,#1768cb)!important;color:#fff!important;border:1px solid rgba(139,204,255,.3)!important;border-radius:11px!important;padding:11px 17px!important;font-weight:700!important;box-shadow:0 8px 24px rgba(20,104,205,.16);transition:transform .18s,filter .18s}
-button:hover{filter:brightness(1.12);transform:translateY(-1px)}
-input,select,textarea{background:#091321!important;color:#edf4ff!important;border:1px solid var(--ax-line)!important;border-radius:11px!important;padding:12px 14px!important}
-input:focus,select:focus,textarea:focus{outline:2px solid rgba(85,180,255,.45)!important;outline-offset:1px}
-section,.panel,.card,.metric,.notice,.market-card,.project-card,.chart-panel,.table-wrap{background:linear-gradient(155deg,rgba(17,30,49,.94),rgba(10,18,31,.96))!important;border:1px solid var(--ax-line)!important;border-radius:var(--ax-radius)!important;box-shadow:0 14px 40px rgba(0,0,0,.14)}
-section{padding:clamp(20px,3vw,34px)!important;margin:26px 0;border-top:1px solid var(--ax-line)!important}
-.project-card,.card,.metric,.market-card,.panel,.notice,.chart-panel{transition:border-color .2s,transform .2s,box-shadow .2s}
-.project-card:hover,.card:hover,.market-card:hover{border-color:rgba(85,180,255,.42)!important;box-shadow:0 18px 42px rgba(0,0,0,.22);transform:translateY(-2px)}
-.project-card{padding:26px!important}
-.coin-symbol,.market-symbol,.eyebrow,.section-title{color:var(--ax-blue)!important}
-.market-price,.value,.metric strong{color:#f4f8ff}
-.notice{color:#c4d4e8!important;padding:17px 20px!important}
-table{border-collapse:separate!important;border-spacing:0;overflow:hidden;border-radius:12px}
-th{background:#14243a!important;color:#a9d6ff!important}
-td,th{border-bottom:1px solid var(--ax-line)!important}
-tbody tr:hover{background:rgba(77,159,235,.07)!important}
-footer{background:#080e19;border-top:1px solid var(--ax-line)!important;color:#8395ad!important}
-.hero{position:relative;isolation:isolate;padding:clamp(56px,9vw,112px) 18px!important;border:1px solid rgba(85,180,255,.12);border-radius:26px;background:radial-gradient(ellipse at 50% 0%,rgba(35,124,210,.22),transparent 58%),linear-gradient(145deg,rgba(16,29,48,.8),rgba(8,14,25,.72));overflow:hidden}
-.hero:after{content:"";position:absolute;inset:auto 12% -130px;height:180px;background:rgba(40,147,255,.12);filter:blur(70px);z-index:-1}
-.hero h1{max-width:900px;margin:0 auto 18px}
-.hero p{font-size:clamp(15px,2vw,19px)}
-.hero button{margin-top:25px}
-.chart-scroll,#market-chart{border-radius:12px}
-:focus-visible{outline:2px solid var(--ax-cyan)!important;outline-offset:3px}
-@media(min-width:761px){header{align-items:center}header nav#siteNav{justify-content:flex-end;flex:1;gap:4px!important}header nav#siteNav a{font-size:12px;padding:7px 8px}}
-@media(max-width:760px){header{padding:12px 14px!important;gap:10px!important}header nav#siteNav{background:#091321!important;border-top:1px solid var(--ax-line)!important;padding:10px 14px 12px!important}header nav#siteNav a{background:#111f32!important;border-color:rgba(85,180,255,.2)!important;border-radius:999px!important;padding:8px 13px!important;font-size:12px!important}main{padding:26px 14px 54px!important}.hero{padding:52px 16px!important;border-radius:18px}.hero h1{font-size:clamp(30px,9vw,42px)!important}.project-card,.panel,.card,.metric,.notice{border-radius:14px!important}section{padding:18px!important;margin:18px 0}table{font-size:12px}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
-</style>
-</head>
-<body>
-<header>
-<a class="brand" href="index.html">AhplaX</a>
-<nav id="siteNav" aria-label="Main navigation">
-<a href="index.html">Home</a>
-<a href="index.html#explore">Explore Projects</a>
-<a href="top-100.html">Top 100 Coins</a>
-<a href="index.html#market-data">Market Data</a>
-<a href="index.html#trust">Trust Intelligence</a>
-<a href="dashboard.html">Research Dashboard</a>
-<a href="comparison.html">Project Comparison</a>
-<a href="methodology.html">Scoring Methodology</a>
-<a href="evidence.html">Evidence Collection</a>
-<a href="evidence-database.html">Evidence Database</a>
-<a href="risk-analysis.html">Risk Analysis</a>
-<a href="faq.html">FAQ</a>
-</nav>
-</header>
-<main>
-<p class="eyebrow">Market overview</p>
-<h1>Top 100 <span style="color:#38a5ff">Coins</span></h1>
-<p class="lead">Explore the 100 highest-ranked active crypto assets currently returned by our market data provider.</p>
-<div class="notice"><strong>Data note:</strong> Ranks and market figures are supplied by CoinPaprika and may change. This is a market-data directory, not an AhplaX trust rating, safety assessment, or investment recommendation. Some assets may be tokens or stablecoins.</div>
-<div class="toolbar">
-<input id="search" type="search" placeholder="Search coin name or symbol…" aria-label="Search top 100 coins">
-<select id="sort" aria-label="Sort coins"><option value="rank">Sort: Market Rank</option><option value="market_cap">Sort: Market Cap</option><option value="price">Sort: Price</option><option value="volume_24h">Sort: 24h Volume</option><option value="percent_change_24h">Sort: 24h Change</option><option value="percent_change_7d">Sort: 7d Change</option></select>
-<button id="refresh" type="button">Refresh Data</button>
+:root{color-scheme:dark;--bg:#080d18;--panel:#101a2b;--line:#263851;--txt:#edf4ff;--muted:#91a3bd;--blue:#45a7ff;--green:#20c78a;--red:#f16b7d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -230px,#16365b 0,transparent 65%),var(--bg);color:var(--txt);font:14px/1.5 Inter,system-ui,Arial,sans-serif}a{color:inherit;text-decoration:none}header{position:sticky;top:0;z-index:5;background:#080e19ed;backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}.head{max-width:1440px;margin:auto;padding:13px 22px;display:flex;align-items:center;gap:25px}.brand{font-size:25px;font-weight:850;color:#8acbff;white-space:nowrap;letter-spacing:-1px}nav{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;flex:1}nav::-webkit-scrollbar{display:none}nav a{white-space:nowrap;color:#adbed4;padding:8px 10px;border-radius:8px;font-size:12px}nav a:hover,nav .active{background:#172941;color:white}main{max-width:1440px;margin:auto;padding:28px 22px 65px}.crumb{color:var(--muted);font-size:11px;margin-bottom:12px}.top{display:flex;justify-content:space-between;align-items:flex-end;gap:15px}.eyebrow{color:var(--blue);font-size:11px;font-weight:800;letter-spacing:1.7px;text-transform:uppercase}h1{font-size:clamp(30px,4vw,43px);letter-spacing:-1.4px;line-height:1.12;margin:7px 0}.sub{color:var(--muted);margin:0}.live{font-size:11px;color:var(--muted);white-space:nowrap}.live i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:7px;box-shadow:0 0 10px #20c78a}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0}.stat,.panel{background:linear-gradient(145deg,#121f32,#0d1726);border:1px solid var(--line);border-radius:13px}.stat{padding:16px}.label{font-size:11px;color:var(--muted);margin-bottom:8px}.value{font-size:clamp(18px,2.2vw,25px);font-weight:800;letter-spacing:-.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.foot{font-size:11px;color:var(--muted);margin-top:7px}.green{color:var(--green)!important}.red{color:var(--red)!important}.panel{margin:20px 0;overflow:hidden}.panelhead{padding:17px 19px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}.panelhead h2{font-size:17px;margin:0;letter-spacing:-.3px}.hint{font-size:11px;color:var(--muted);margin-top:4px}select,input{background:#0a1422;color:var(--txt);border:1px solid #2b405b;border-radius:8px;padding:10px 12px;font:inherit;outline:none}select:focus,input:focus{border-color:var(--blue)}.chartbox{padding:12px 16px 6px;overflow-x:auto}canvas{display:block;height:245px}.chartnote{padding:0 18px 14px;font-size:11px;color:var(--muted)}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 16px;border-bottom:1px solid var(--line)}.tabs{display:flex;gap:5px}.tab{background:transparent;border:1px solid transparent;color:var(--muted);padding:8px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer}.tab.active{background:#16314d;border-color:#2d5c86;color:#e4f3ff}.controls{display:flex;gap:8px;flex-wrap:wrap}.search{width:220px}.refresh{background:#167bd0;color:white;border:1px solid #328edb;border-radius:8px;padding:9px 13px;font-weight:700;cursor:pointer}.refresh:disabled{opacity:.6}.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}table{width:100%;min-width:930px;border-collapse:collapse}th{background:#14243a;color:#91a9c6;font-size:10px;text-transform:uppercase;letter-spacing:.6px;text-align:right;padding:13px 14px;white-space:nowrap}th:first-child,th:nth-child(2),td:first-child,td:nth-child(2){text-align:left}td{padding:12px 14px;border-top:1px solid #25354b;font-size:12px;text-align:right;white-space:nowrap;color:#d7e1ef}tbody tr:hover{background:#15263b}.rank{color:#7589a4}.asset{display:flex;align-items:center;gap:9px;min-width:180px}.logo,.fallback{width:27px;height:27px;border-radius:50%;flex:0 0 27px}.logo{object-fit:contain;background:#fff;padding:2px}.fallback{display:grid;place-items:center;background:#223854;color:#c4e1ff;font-size:9px;font-weight:800}.name{font-weight:750;color:#f0f5ff}.symbol{color:#8295af;font-size:10px;margin-left:6px}.price{font-weight:750;color:#f5f8ff}.change{font-weight:700}.tablefoot{padding:12px 16px;color:var(--muted);font-size:11px;border-top:1px solid var(--line)}.status{text-align:center;padding:35px;color:var(--muted)}.notice{border:1px solid #34455d;background:#101a29;border-radius:10px;padding:14px 16px;color:#b7c6d9;font-size:11px;margin-top:20px}footer{border-top:1px solid var(--line);text-align:center;color:#788ba5;padding:23px;font-size:11px}
+@media(max-width:850px){.head{display:block;padding:11px 14px}.brand{display:block;margin-bottom:8px}nav{width:100%;padding-bottom:3px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){main{padding:20px 11px 45px}.top{display:block}.live{display:block;margin-top:10px}.stats{gap:8px;margin:16px 0}.stat{padding:12px}.value{font-size:17px}.label,.foot{font-size:10px}.panel{margin:15px 0;border-radius:11px}.panelhead{padding:13px}.panelhead.charthead{display:block}.panelhead.charthead select{width:100%;margin-top:10px}.toolbar{padding:11px;align-items:stretch}.tabs{overflow-x:auto}.tab{white-space:nowrap}.controls{display:grid;grid-template-columns:1fr auto}.search{width:100%;min-width:0}.controls select{grid-column:1/-1}.refresh{white-space:nowrap}.chartbox{padding:8px}.notice{line-height:1.55}}
+</style></head><body>
+<header><div class="head"><a class="brand" href="index.html">AhplaX</a><nav aria-label="Main navigation"><a href="index.html">Home</a><a href="index.html#explore">Explore</a><a class="active" href="top-100.html">Top 100 Coins</a><a href="index.html#market-data">Market Data</a><a href="dashboard.html">Dashboard</a><a href="comparison.html">Comparison</a><a href="methodology.html">Methodology</a><a href="evidence-database.html">Evidence</a><a href="risk-analysis.html">Risk Analysis</a><a href="faq.html">FAQ</a></nav></div></header>
+<main><div class="crumb">Markets / Cryptocurrency / Overview</div>
+<div class="top"><div><div class="eyebrow">AhplaX Markets</div><h1>Cryptocurrency Market</h1><p class="sub">Live market overview, asset performance and top 100 cryptocurrencies.</p></div><div class="live"><i></i><span id="live-status">Connecting to market data…</span></div></div>
+<div class="stats">
+<div class="stat"><div class="label">Global Market Cap</div><div class="value" id="global-cap">—</div><div class="foot" id="global-change">Global crypto valuation</div></div>
+<div class="stat"><div class="label">24h Trading Volume</div><div class="value" id="global-volume">—</div><div class="foot">Reported market activity</div></div>
+<div class="stat"><div class="label">Bitcoin Dominance</div><div class="value" id="btc-dom">—</div><div class="foot">Share of global market cap</div></div>
+<div class="stat"><div class="label">Cryptocurrencies</div><div class="value" id="crypto-count">—</div><div class="foot">Assets tracked by provider</div></div>
 </div>
-<div class="summary"><span id="count">Loading market data…</span><span id="updated">Source: CoinPaprika API · Auto-refresh: every 5 minutes</span></div>
-
-<section class="chart-panel" aria-labelledby="chart-heading">
- <div class="chart-head">
-  <div><h2 id="chart-heading">Top 100 Market Data Chart</h2><p class="muted">Compare all 100 listed assets using provider-supplied market metrics. Scroll horizontally to inspect every asset.</p></div>
-  <label class="chart-control">Chart metric
-   <select id="chart-metric" aria-label="Choose chart metric">
-    <option value="market_cap">Market Capitalization</option>
-    <option value="volume_24h">24h Trading Volume</option>
-    <option value="price">Price (USD)</option>
-    <option value="percent_change_24h">24h Change (%)</option>
-    <option value="percent_change_7d">7d Change (%)</option>
-   </select>
-  </label>
- </div>
- <div class="chart-summary" id="chart-summary">Chart will appear when market data loads.</div>
- <div class="chart-scroll" id="chart-scroll"><canvas id="market-chart" role="img" tabindex="0" aria-label="Bar chart comparing the selected market metric for the top 100 crypto assets" aria-describedby="chart-summary">Chart requires a browser with canvas support.</canvas></div>
- <p class="muted chart-note">Each bar represents one asset, ordered by provider market rank. This visualization describes market data only; it is not a trust score, forecast, or recommendation.</p>
-</section>
-
-<div class="table-wrap">
-<table>
-<thead><tr><th>Rank</th><th>Asset</th><th>Price (USD)</th><th>Market Cap</th><th>24h Volume</th><th>24h Change</th><th>7d Change</th><th>Circulating Supply</th><th>Total Supply</th><th>Max Supply</th><th>All-Time High</th></tr></thead>
-<tbody id="coin-rows"><tr><td colspan="11" class="state">Loading top 100 market data…</td></tr></tbody>
-</table>
-</div>
-<p class="muted" style="font-size:12px;margin-top:14px">Market prices are aggregated estimates and can differ between providers and exchanges. Data availability and update timing depend on the provider.</p>
-</main>
-<footer>AhplaX · Research Beyond The Market. · Educational information only.</footer>
-
+<section class="panel"><div class="panelhead charthead"><div><h2>Market Performance</h2><div class="hint">Top 20 assets by market cap or 24-hour trading volume</div></div><select id="chart-metric" aria-label="Chart metric"><option value="market_cap">Market Cap</option><option value="volume_24h">24h Volume</option></select></div><div class="chartbox"><canvas id="market-chart" aria-label="Top 20 crypto market comparison chart"></canvas></div><div class="chartnote" id="chart-note">Chart will appear when market data loads.</div></section>
+<section class="panel"><div class="panelhead"><div><h2>Top 100 Cryptocurrencies</h2><div class="hint">Ranked by market capitalization · Prices in USD</div></div></div>
+<div class="toolbar"><div class="tabs"><button class="tab active" data-filter="all">All Assets</button><button class="tab" data-filter="gainers">Top Gainers</button><button class="tab" data-filter="losers">Top Losers</button></div><div class="controls"><input class="search" id="search" type="search" placeholder="Search coin…" aria-label="Search coins"><select id="sort" aria-label="Sort coins"><option value="rank">Rank</option><option value="market_cap">Market Cap</option><option value="price">Price</option><option value="volume_24h">24h Volume</option><option value="percent_change_24h">24h Change</option><option value="percent_change_7d">7d Change</option></select><button class="refresh" id="refresh">↻ Refresh</button></div></div>
+<div class="scroll"><table><thead><tr><th>#</th><th>Coin</th><th>Price</th><th>24h</th><th>7d</th><th>Market Cap</th><th>24h Volume</th><th>Circulating Supply</th></tr></thead><tbody id="coin-rows"><tr><td class="status" colspan="8">Loading live market data…</td></tr></tbody></table></div>
+<div class="tablefoot" id="result-count">Loading top 100 assets… · Data by CoinPaprika</div></section>
+<div class="notice"><strong>Data & research notice:</strong> Market figures are supplied by CoinPaprika and may be delayed, incomplete or differ from exchange prices. Market rank and performance are not AhplaX trust scores, safety assessments or investment recommendations.</div></main>
+<footer>AhplaX · Research Beyond The Market. · Educational and informational purposes only.</footer>
 <script>
 (()=>{
 'use strict';
-const API='https://api.coinpaprika.com/v1/tickers?quotes=USD';
-const rows=document.getElementById('coin-rows'),search=document.getElementById('search'),sort=document.getElementById('sort'),refresh=document.getElementById('refresh'),count=document.getElementById('count'),updated=document.getElementById('updated'),metric=document.getElementById('chart-metric'),canvas=document.getElementById('market-chart'),summary=document.getElementById('chart-summary');
-let coins=[],loading=false;
-const number=(v,d=2)=>Number.isFinite(Number(v))?Number(v).toLocaleString('en-US',{maximumFractionDigits:d}):'—';
-const money=v=>Number.isFinite(Number(v))?'
-</body>
-</html>
-+number(v, Number(v)<1?8:2):'—';
-const compact=v=>Number.isFinite(Number(v))?new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:2}).format(v):'—';
-const pct=v=>Number.isFinite(Number(v))?((Number(v)>0?'+':'')+number(v,2)+'%'):'—';
-const safe=(v)=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const value=(c,k)=>k==='price'?c.quotes?.USD?.price:k==='market_cap'?c.quotes?.USD?.market_cap:k==='volume_24h'?c.quotes?.USD?.volume_24h:k==='percent_change_24h'?c.quotes?.USD?.percent_change_24h:k==='percent_change_7d'?c.quotes?.USD?.percent_change_7d:c.rank;
+const TICKERS='https://api.coinpaprika.com/v1/tickers?quotes=USD',GLOBAL='https://api.coinpaprika.com/v1/global';
+const $=id=>document.getElementById(id),rows=$('coin-rows'),search=$('search'),sort=$('sort'),refresh=$('refresh'),metric=$('chart-metric'),canvas=$('market-chart');
+let coins=[],filter='all',busy=false;
+const num=(v,d=2)=>Number.isFinite(Number(v))?Number(v).toLocaleString('en-US',{maximumFractionDigits:d}):'—';
+const money=v=>Number.isFinite(Number(v))?'$'+num(v,Number(v)<.01?8:2):'—';
+const short=v=>Number.isFinite(Number(v))?new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:2}).format(v):'—';
+const pct=v=>Number.isFinite(Number(v))?((Number(v)>0?'+':'')+num(v,2)+'%'):'—';
+const metricVal=(c,k)=>k==='price'?c.quotes?.USD?.price:k==='market_cap'?c.quotes?.USD?.market_cap:k==='volume_24h'?c.quotes?.USD?.volume_24h:k==='percent_change_24h'?c.quotes?.USD?.percent_change_24h:k==='percent_change_7d'?c.quotes?.USD?.percent_change_7d:c.rank;
 function render(){
- const q=search.value.trim().toLowerCase(),key=sort.value;
- const list=coins.filter(c=>(c.name+' '+c.symbol).toLowerCase().includes(q)).sort((a,b)=>{if(key==='rank')return a.rank-b.rank;const av=value(a,key),bv=value(b,key);return (Number(bv)||-Infinity)-(Number(av)||-Infinity);});
- count.textContent=list.length+' of '+coins.length+' assets shown · Top 100 by market rank';
+ let list=coins.filter(c=>(String(c.name)+' '+String(c.symbol)).toLowerCase().includes(search.value.trim().toLowerCase()));
+ if(filter==='gainers')list=list.filter(c=>Number.isFinite(Number(c.quotes?.USD?.percent_change_24h))).sort((a,b)=>b.quotes.USD.percent_change_24h-a.quotes.USD.percent_change_24h).slice(0,20);
+ else if(filter==='losers')list=list.filter(c=>Number.isFinite(Number(c.quotes?.USD?.percent_change_24h))).sort((a,b)=>a.quotes.USD.percent_change_24h-b.quotes.USD.percent_change_24h).slice(0,20);
+ else list.sort((a,b)=>sort.value==='rank'?a.rank-b.rank:(Number(metricVal(b,sort.value))||0)-(Number(metricVal(a,sort.value))||0));
  rows.replaceChildren();
- if(!list.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=11;td.className='state';td.textContent='No matching assets found.';tr.append(td);rows.append(tr);draw(list);return;}
- const frag=document.createDocumentFragment();
- list.forEach(c=>{
-  const qd=c.quotes?.USD||{},tr=document.createElement('tr');
-  const logo=document.createElement('img');logo.className='coin-logo';logo.alt='';logo.loading='lazy';logo.src='https://static.coinpaprika.com/coin/'+encodeURIComponent(c.id)+'/logo.png';logo.onerror=()=>{const f=document.createElement('span');f.className='coin-fallback';f.textContent=safe((c.symbol||'?').slice(0,4));logo.replaceWith(f);};
-  const asset=document.createElement('td');asset.style.textAlign='left';const cell=document.createElement('div');cell.className='coin-cell';cell.append(logo);const a=document.createElement('a');a.className='coin-name';a.href='coin.html?id='+encodeURIComponent(c.id);a.textContent=c.name;a.style.textDecoration='none';const sym=document.createElement('span');sym.className='symbol';sym.textContent=c.symbol;const namewrap=document.createElement('span');namewrap.append(a,sym);cell.append(namewrap);asset.append(cell);
-  const cells=[c.rank,asset,money(qd.price),money(qd.market_cap),money(qd.volume_24h),pct(qd.percent_change_24h),pct(qd.percent_change_7d),number(c.circulating_supply,0),number(c.total_supply,0),number(c.max_supply,0),money(qd.ath_price)];
-  cells.forEach((v,i)=>{if(i===1){tr.append(asset);return;}const td=document.createElement('td');td.textContent=String(v);if(i===5||i===6)td.className='change '+(Number(i===5?qd.percent_change_24h:qd.percent_change_7d)>=0?'up':'down');tr.append(td);});
+ if(!list.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=8;td.className='status';td.textContent='No matching assets found.';tr.append(td);rows.append(tr);}
+ else{const frag=document.createDocumentFragment();list.forEach(c=>{
+  const q=c.quotes?.USD||{},tr=document.createElement('tr'),rank=document.createElement('td');rank.className='rank';rank.textContent=c.rank;tr.append(rank);
+  const cell=document.createElement('td'),asset=document.createElement('div');asset.className='asset';
+  const logo=document.createElement('img');logo.className='logo';logo.alt='';logo.loading='lazy';logo.src='https://static.coinpaprika.com/coin/'+encodeURIComponent(c.id)+'/logo.png';logo.onerror=()=>{const f=document.createElement('span');f.className='fallback';f.textContent=String(c.symbol||'?').slice(0,4);logo.replaceWith(f);};
+  const info=document.createElement('span'),a=document.createElement('a'),sym=document.createElement('span');a.className='name';a.href='coin.html?id='+encodeURIComponent(c.id);a.textContent=c.name;sym.className='symbol';sym.textContent=c.symbol;info.append(a,sym);asset.append(logo,info);cell.append(asset);tr.append(cell);
+  [money(q.price),pct(q.percent_change_24h),pct(q.percent_change_7d),money(q.market_cap),money(q.volume_24h),num(c.circulating_supply,0)].forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(i===0)td.className='price';if(i===1||i===2)td.className='change '+(Number(i===1?q.percent_change_24h:q.percent_change_7d)>=0?'green':'red');tr.append(td);});
   frag.append(tr);
- });
- rows.append(frag);draw(list);
+ });rows.append(frag);}
+ $('result-count').textContent=(filter==='all'?list.length+' of '+coins.length+' assets shown':'Showing '+list.length+' '+filter)+' · CoinPaprika market data';draw();
 }
-function draw(list=coins){
- const dpr=window.devicePixelRatio||1,w=Math.max(canvas.parentElement.clientWidth, Math.min(list.length*13,1500)),h=300;
- canvas.style.width=w+'px';canvas.style.height=h+'px';canvas.width=Math.round(w*dpr);canvas.height=h*dpr;
- const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);
- const vals=list.map(c=>Number(value(c,metric.value))).filter(Number.isFinite),max=Math.max(...vals.map(Math.abs),1),pad={l:42,r:12,t:18,b:48},cw=w-pad.l-pad.r,ch=h-pad.t-pad.b;
- ctx.strokeStyle='#263852';ctx.lineWidth=1;ctx.font='11px Arial';ctx.fillStyle='#91a4bd';
- for(let i=0;i<=4;i++){const y=pad.t+ch*i/4;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(w-pad.r,y);ctx.stroke();ctx.fillText(number(max*(4-i)/4,1),4,y+4);}
- const gap=2,bw=Math.max(2,(cw/Math.max(list.length,1))-gap);
- list.forEach((c,i)=>{const v=Number(value(c,metric.value));if(!Number.isFinite(v))return;const bh=Math.max(2,Math.abs(v)/max*ch),x=pad.l+i*(cw/Math.max(list.length,1))+gap/2,y=pad.t+ch-bh;ctx.fillStyle=v>=0?'#299dff':'#f06c82';ctx.fillRect(x,y,bw,bh);});
- ctx.save();ctx.translate(pad.l,h-8);ctx.fillStyle='#91a4bd';ctx.font='10px Arial';ctx.fillText('Assets ordered by market rank · '+list.length+' shown',0,0);ctx.restore();
- summary.textContent='Metric: '+metric.options[metric.selectedIndex].text+' · '+list.length+' assets · bars show provider-reported values';
+function draw(){
+ const list=coins.slice(0,20),w=Math.max(canvas.parentElement.clientWidth,320),h=245,dpr=window.devicePixelRatio||1;
+ canvas.width=w*dpr;canvas.height=h*dpr;canvas.style.width=w+'px';canvas.style.height=h+'px';
+ const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+ const k=metric.value,values=list.map(c=>Number(metricVal(c,k))),max=Math.max(1,...values.filter(Number.isFinite)),left=48,right=10,top=16,bottom=40,pw=w-left-right,ph=h-top-bottom;
+ ctx.font='10px system-ui';ctx.fillStyle='#8195b0';ctx.strokeStyle='#293b54';
+ for(let i=0;i<=4;i++){const y=top+ph*i/4;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.stroke();ctx.fillText(short(max*(4-i)/4),5,y+3);}
+ const slot=pw/Math.max(list.length,1),bw=Math.max(5,slot*.58);
+ list.forEach((c,i)=>{const v=Number(metricVal(c,k));if(!Number.isFinite(v))return;const bh=Math.max(2,v/max*ph),x=left+i*slot+(slot-bw)/2,y=top+ph-bh;ctx.fillStyle='#369ef0';ctx.fillRect(x,y,bw,bh);ctx.save();ctx.translate(x+bw/2,h-9);ctx.rotate(-.55);ctx.textAlign='right';ctx.fillStyle='#9aabc3';ctx.fillText(String(c.symbol||'').slice(0,7),0,0);ctx.restore();});
+ $('chart-note').textContent='Top 20 assets · '+(k==='market_cap'?'Market capitalization':'24-hour trading volume')+' · USD values supplied by CoinPaprika.';
 }
 async function load(){
- if(loading)return;loading=true;refresh.disabled=true;refresh.textContent='Loading…';
+ if(busy)return;busy=true;refresh.disabled=true;refresh.textContent='Loading…';$('live-status').textContent='Updating market data…';
  try{
-  const r=await fetch(API,{cache:'no-store'});if(!r.ok)throw new Error('Market data provider returned HTTP '+r.status);
-  const data=await r.json();coins=data.filter(c=>Number.isFinite(Number(c.rank))&&c.rank>0).sort((a,b)=>a.rank-b.rank).slice(0,100);
-  if(!coins.length)throw new Error('No ranked assets were returned.');
-  render();updated.textContent='Source: CoinPaprika API · Updated '+new Date().toLocaleString()+' · Auto-refresh every 5 minutes';
- }catch(e){if(!coins.length){rows.innerHTML='<tr><td colspan="11" class="state">Market data could not be loaded. Check your connection and try Refresh Data.</td></tr>';count.textContent='Market data unavailable';summary.textContent='Chart unavailable until data loads.';}updated.textContent='Data source error: '+e.message;}
- finally{loading=false;refresh.disabled=false;refresh.textContent='Refresh Data';}
+  const [t,g]=await Promise.allSettled([fetch(TICKERS,{cache:'no-store'}),fetch(GLOBAL,{cache:'no-store'})]);
+  if(t.status!=='fulfilled'||!t.value.ok)throw new Error('Market data feed unavailable');
+  const data=await t.value.json();coins=data.filter(c=>Number(c.rank)>0).sort((a,b)=>a.rank-b.rank).slice(0,100);
+  if(!coins.length)throw new Error('No ranked coins returned');
+  if(g.status==='fulfilled'&&g.value.ok){const x=await g.value.json();$('global-cap').textContent=money(x.market_cap_usd);$('global-volume').textContent=money(x.volume_24h_usd);$('btc-dom').textContent=Number.isFinite(Number(x.bitcoin_dominance_percentage))?num(x.bitcoin_dominance_percentage,2)+'%':'—';$('crypto-count').textContent=num(x.cryptocurrencies_number,0);if(x.market_cap_change_24h!==undefined){$('global-change').textContent=pct(x.market_cap_change_24h)+' 24h';$('global-change').className='foot '+(Number(x.market_cap_change_24h)>=0?'green':'red');}}
+  render();$('live-status').textContent='Live data · '+new Date().toLocaleTimeString();
+ }catch(e){$('live-status').textContent='Market data unavailable';if(!coins.length){rows.innerHTML='<tr><td colspan="8" class="status">Could not load market data. Check connection and press Refresh.</td></tr>';$('result-count').textContent=e.message;}}
+ finally{busy=false;refresh.disabled=false;refresh.textContent='↻ Refresh';}
 }
-search.addEventListener('input',render);sort.addEventListener('change',render);metric.addEventListener('change',()=>draw());refresh.addEventListener('click',load);
-window.addEventListener('resize',()=>draw());
+search.addEventListener('input',render);sort.addEventListener('change',()=>{filter='all';document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.filter==='all'));render();});
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.filter;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));render();}));
+metric.addEventListener('change',draw);refresh.addEventListener('click',load);window.addEventListener('resize',draw);
 load();setInterval(()=>{if(!document.hidden)load();},300000);
 })();
-</script>
-</body>
-</html>
+</script></body></html>
