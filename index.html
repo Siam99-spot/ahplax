@@ -365,6 +365,37 @@ footer{background:#080e19;border-top:1px solid var(--ax-line)!important;color:#8
 .ax-logo-link img{display:block;width:76px;height:48px;object-fit:contain;filter:drop-shadow(0 0 8px rgba(0,217,245,.22))}
 @media(max-width:600px){.ax-logo-link img{width:64px;height:42px}}
 </style>
+<style id="ahplax-desktop-header-polish">
+@media (min-width: 761px){
+  body > header{
+    display:flex!important;flex-wrap:nowrap!important;align-items:center!important;
+    justify-content:space-between!important;gap:clamp(18px,2.4vw,38px)!important;
+    min-height:88px!important;padding:10px clamp(20px,3.5vw,54px)!important;
+  }
+  body > header .ax-logo-link{
+    flex:0 0 112px!important;width:112px!important;min-width:112px!important;
+    justify-content:flex-start!important;
+  }
+  body > header .ax-logo-link img{
+    width:104px!important;height:68px!important;max-width:none!important;
+    object-fit:contain!important;filter:drop-shadow(0 0 10px rgba(0,217,245,.18))!important;
+  }
+  body > header nav#siteNav{
+    display:flex!important;flex:1 1 auto!important;min-width:0!important;
+    max-width:1180px!important;flex-wrap:wrap!important;align-content:center!important;
+    justify-content:flex-end!important;align-items:center!important;
+    column-gap:clamp(5px,.7vw,11px)!important;row-gap:5px!important;
+    overflow:visible!important;padding:0!important;margin:0!important;
+  }
+  body > header nav#siteNav a{
+    flex:0 0 auto!important;font-size:12px!important;line-height:1.25!important;
+    padding:8px 9px!important;border-radius:7px!important;
+  }
+}
+@media (max-width:760px){
+  body > header .ax-logo-link img{width:76px!important;height:52px!important;max-width:none!important}
+}
+</style>
 </head>
 
 <body>
