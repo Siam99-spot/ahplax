@@ -31,7 +31,28 @@ th{color:#fff;background:#14213a}
 strong{color:#fff}
 footer{border-top:1px solid #1d2940;padding:25px 7%;text-align:center;color:#8291a8;font-size:13px}
 @media(max-width:650px){header{justify-content:center}nav{justify-content:center;gap:13px}th,td{padding:10px;font-size:13px}}
+
+/* Responsive and accessibility refinements */
+html{scroll-behavior:smooth;max-width:100%;overflow-x:hidden}
+body{max-width:100%;overflow-x:hidden}
+img,iframe,video,svg{max-width:100%}
+nav{flex-wrap:wrap}
+a,button{overflow-wrap:anywhere}
+:focus-visible{outline:2px solid #55a8ff;outline-offset:3px}
+@media(max-width:600px){
+  header{gap:12px}
+  nav{width:100%;justify-content:center;gap:10px 14px}
+  nav a{font-size:13px}
+  main{width:100%;padding-left:16px;padding-right:16px}
+  table{max-width:100%;display:block;overflow-x:auto}
+  .card,.item,.faq{max-width:100%;overflow-wrap:anywhere}
+}
 </style>
+<meta name="description" content="Read the AhplaX Trust Intelligence scoring methodology, weighted research categories, rating scale, and evidence standards.">
+<meta name="theme-color" content="#080d18">
+<meta property="og:title" content="Scoring Methodology | AhplaX">
+<meta property="og:description" content="Read the AhplaX Trust Intelligence scoring methodology, weighted research categories, rating scale, and evidence standards.">
+<meta property="og:type" content="website">
 </head>
 <body>
 <header>
