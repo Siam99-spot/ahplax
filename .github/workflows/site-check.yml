@@ -122,4 +122,49 @@ jobs:
 
           print("PASS: local links, assets and HTML fragments resolve")
           print("PASS: robots.txt and shared stylesheet are present")
+
+      - name: Validate inline JavaScript syntax
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import subprocess
+          import tempfile
+
+          class ScriptParser(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.scripts = []
+                  self.current = None
+              def handle_starttag(self, tag, attrs):
+                  if tag.lower() == "script":
+                      attrs = dict(attrs)
+                      self.current = {"src": attrs.get("src"), "type": (attrs.get("type") or "").lower(), "parts": []}
+              def handle_data(self, data):
+                  if self.current is not None:
+                      self.current["parts"].append(data)
+              def handle_endtag(self, tag):
+                  if tag.lower() == "script" and self.current is not None:
+                      self.scripts.append(self.current)
+                      self.current = None
+
+          checked = 0
+          for page in sorted(Path(".").glob("*.html")):
+              parser = ScriptParser()
+              parser.feed(page.read_text(encoding="utf-8"))
+              for index, script in enumerate(parser.scripts, 1):
+                  if script["src"] or script["type"] not in ("", "text/javascript", "application/javascript", "module"):
+                      continue
+                  source = "".join(script["parts"])
+                  if not source.strip():
+                      continue
+                  with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as temp:
+                      temp.write(source)
+                      temp.flush()
+                      result = subprocess.run(["node", "--check", temp.name], text=True, capture_output=True)
+                  if result.returncode:
+                      raise SystemExit(f"FAIL: JavaScript syntax in {page} script #{index}\\n{result.stderr}")
+                  checked += 1
+          print(f"PASS: {checked} inline JavaScript blocks passed Node syntax checks")
+          PY
           PY
