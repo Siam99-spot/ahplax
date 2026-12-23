@@ -84,6 +84,10 @@ async function getJson(url,timeout=12000){
 function normalizeGecko(list){
  return list.slice(0,100).map(c=>({id:c.id,name:c.name,symbol:String(c.symbol||'').toUpperCase(),rank:c.market_cap_rank||999999,image:c.image,last_updated:c.last_updated,circulating_supply:c.circulating_supply,total_supply:c.total_supply,max_supply:c.max_supply,quotes:{USD:{price:c.current_price,market_cap:c.market_cap,volume_24h:c.total_volume,percent_change_1h:c.price_change_percentage_1h,percent_change_24h:c.price_change_percentage_24h,percent_change_7d:c.price_change_percentage_7d_in_currency,ath_price:c.ath_price??c.ath,sparkline:c.sparkline_in_7d?.price}}}));
 }
+function normalizeLore(list){
+ return list.slice(0,100).map(c=>({id:String(c.id),name:c.name,symbol:String(c.symbol||'').toUpperCase(),rank:Number(c.rank)||999999,image:null,last_updated:null,circulating_supply:Number(c.csupply)||null,total_supply:Number(c.tsupply)||null,max_supply:Number(c.msupply)||null,quotes:{USD:{price:Number(c.price_usd),market_cap:Number(c.market_cap_usd),volume_24h:Number(c.volume24),percent_change_1h:Number(c.percent_change_1h),percent_change_24h:Number(c.percent_change_24h),percent_change_7d:Number(c.percent_change_7d),ath_price:null,sparkline:null}}}));
+}
+
 async function load(){
  if(busy)return;busy=true;refresh.disabled=true;refresh.textContent='Loading…';$('live-status').textContent='Updating market data…';
  try{
@@ -93,11 +97,19 @@ async function load(){
    data=results[0];globalData=results[1];
    if(!Array.isArray(data)||!data.length)throw new Error('Empty CoinPaprika response');
   }catch(primaryError){
-   source='CoinGecko fallback';
-   const gecko=await getJson('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=100&page=1&sparkline=true&price_change_percentage=1h%2C24h%2C7d');
-   if(!Array.isArray(gecko)||!gecko.length)throw new Error('Both market data providers are unavailable');
-   data=normalizeGecko(gecko);
-   try{const gg=await getJson('https://api.coingecko.com/api/v3/global');globalData=gg.data?{market_cap_usd:gg.data.total_market_cap?.usd,volume_24h_usd:gg.data.total_volume?.usd,bitcoin_dominance_percentage:gg.data.market_cap_percentage?.btc,cryptocurrencies_number:gg.data.active_cryptocurrencies,market_cap_change_24h:gg.data.market_cap_change_percentage_24h_usd}:null;}catch(_){}
+   try{
+    source='CoinGecko fallback';
+    const gecko=await getJson('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=100&page=1&sparkline=true&price_change_percentage=1h%2C24h%2C7d');
+    if(!Array.isArray(gecko)||!gecko.length)throw new Error('CoinGecko returned no assets');
+    data=normalizeGecko(gecko);
+    try{const gg=await getJson('https://api.coingecko.com/api/v3/global');globalData=gg.data?{market_cap_usd:gg.data.total_market_cap?.usd,volume_24h_usd:gg.data.total_volume?.usd,bitcoin_dominance_percentage:gg.data.market_cap_percentage?.btc,cryptocurrencies_number:gg.data.active_cryptocurrencies,market_cap_change_24h:gg.data.market_cap_change_percentage_24h_usd}:null;}catch(_){}
+   }catch(geckoError){
+    source='CoinLore backup';
+    const lore=await getJson('https://api.coinlore.net/api/tickers/?start=0&limit=100');
+    if(!Array.isArray(lore)||!lore.length)throw new Error('CoinPaprika, CoinGecko and CoinLore feeds unavailable');
+    data=normalizeLore(lore);
+    try{const lg=await getJson('https://api.coinlore.net/api/global/');const g=Array.isArray(lg)?lg[0]:lg;globalData=g?{market_cap_usd:Number(g.total_mcap),volume_24h_usd:Number(g.total_volume),bitcoin_dominance_percentage:Number(g.btc_d),cryptocurrencies_number:Number(g.coins_count),market_cap_change_24h:Number(g.mcap_change)}:null;}catch(_){}
+   }
   }
   coins=data.filter(c=>Number(c.rank)>0).sort((a,b)=>a.rank-b.rank).slice(0,100);
   if(!coins.length)throw new Error('No ranked coins returned');
@@ -107,7 +119,7 @@ async function load(){
   if(Number.isFinite(capChange)){$('global-change').textContent=(capChange>0?'▲ ':capChange<0?'▼ ':'')+pct(capChange)+' · 24h';$('global-change').className='foot '+(capChange>0?'green':capChange<0?'red':'');}
   else{$('global-change').textContent='24h change unavailable';$('global-change').className='foot';}
   render();const sourceTime=coins.map(c=>Date.parse(c.last_updated||'')).filter(Number.isFinite).sort((a,b)=>b-a)[0];$('live-status').textContent=source+' · '+(sourceTime?new Date(sourceTime).toLocaleTimeString()+' source update':'checked '+new Date().toLocaleTimeString());
- }catch(e){$('live-status').textContent='Market data unavailable';if(!coins.length){rows.innerHTML='<tr><td colspan="11" class="status">Market data is temporarily unavailable. Check internet and press Refresh.</td></tr>';$('result-count').textContent='Data feed error: '+e.message;}}
+ }catch(e){$('live-status').textContent='Market data unavailable';if(!coins.length){rows.innerHTML='<tr><td colspan="13" class="status">Market data is temporarily unavailable. Check internet and press Refresh.</td></tr>';$('result-count').textContent='Data feed error: '+e.message+' · Try Refresh in a moment.';}}
  finally{busy=false;refresh.disabled=false;refresh.textContent='↻ Refresh';}
 }
 search.addEventListener('input',render);sort.addEventListener('change',()=>{filter='all';document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.filter==='all'));render();});
