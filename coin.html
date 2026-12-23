@@ -216,16 +216,25 @@ try{
   q={price:pick(m.current_price,"usd"),market_cap:pick(m.market_cap,"usd"),volume_24h:pick(m.total_volume,"usd"),percent_change_24h:m.price_change_percentage_24h,percent_change_7d:m.price_change_percentage_7d,ath_price:pick(m.ath,"usd")};
  }catch(geckoError){
   providerLabel="CoinLore backup";
-  const payload=await fetch("https://api.coinlore.net/api/tickers/?start=0&limit=1000",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("CoinLore HTTP "+r.status);return r.json();});
-  const list=Array.isArray(payload)?payload:(Array.isArray(payload?.data)?payload.data:[]);
+  const query=nameHint.replace(/-/g," ").trim()||tickerHint;
+  const searchPayload=await fetch("https://api.coinlore.net/api/v2/search/?q="+encodeURIComponent(query),{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("CoinLore search HTTP "+r.status);return r.json();});
+  const searchData=Array.isArray(searchPayload)?searchPayload:(Array.isArray(searchPayload?.data)?searchPayload.data:Object.values(searchPayload?.data||{}));
   const nameKey=normalize(nameHint.replace(/-/g," "));
-  const found=list.find(x=>normalize(x.name)===nameKey&&normalize(x.symbol)===normalize(tickerHint))
-   ||list.find(x=>normalize(x.symbol)===normalize(tickerHint)&&normalize(x.name).includes(nameKey))
-   ||list.find(x=>normalize(x.symbol)===normalize(tickerHint));
-  if(!found)throw Error("Asset data unavailable: all market-data providers failed or this asset was not found. Please try again later.");
-  c={name:found.name,description:"Further Research Required. CoinLore supplied market data only; project information and links are not available from this fallback.",type:"Not specified by provider",is_active:null,tags:[],logo:null,links:{}};
-  t={name:found.name,symbol:found.symbol,rank:Number(found.rank)||null,circulating_supply:found.csupply?Number(found.csupply):null,total_supply:found.tsupply?Number(found.tsupply):null,max_supply:found.msupply?Number(found.msupply):null};
-  q={price:found.price_usd?Number(found.price_usd):null,market_cap:found.market_cap_usd?Number(found.market_cap_usd):null,volume_24h:found.volume24?Number(found.volume24):null,percent_change_24h:found.percent_change_24h?Number(found.percent_change_24h):null,percent_change_7d:found.percent_change_7d?Number(found.percent_change_7d):null,ath_price:null};
+  const found=searchData.find(x=>normalize(x.name)===nameKey&&normalize(x.symbol)===normalize(tickerHint))
+   ||searchData.find(x=>normalize(x.nameid)===normalize(nameHint)||normalize(x.slug)===normalize(nameHint))
+   ||searchData.find(x=>normalize(x.name)===nameKey)
+   ||searchData.filter(x=>normalize(x.symbol)===normalize(tickerHint)).sort((a,b)=>(Number(a.rank)||999999)-(Number(b.rank)||999999))[0];
+  if(!found||!found.id)throw Error("Asset data unavailable: this coin was not found by CoinLore search. Please try again later.");
+  const [tickerPayload,infoPayload]=await Promise.all([
+   fetch("https://api.coinlore.net/api/v2/ticker/?id="+encodeURIComponent(found.id),{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("CoinLore ticker HTTP "+r.status);return r.json();}),
+   fetch("https://api.coinlore.net/api/v2/coin/info/?id="+encodeURIComponent(found.id),{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null)
+  ]);
+  const quote=Array.isArray(tickerPayload?.data)?tickerPayload.data[0]:Array.isArray(tickerPayload)?tickerPayload[0]:tickerPayload?.data||tickerPayload;
+  const info=infoPayload?.data||infoPayload||{};
+  if(!quote)throw Error("Asset data unavailable: CoinLore returned no market quote for this coin.");
+  c={name:quote.name||found.name,description:info.description||"Further Research Required. CoinLore supplied market data; project information has not been independently verified.",type:(info.categories||[])[0]||"Not specified by provider",is_active:null,tags:info.categories||[],logo:info.logo||info.image||null,links:{website:[info.website].filter(Boolean),explorer:[info.explorer].filter(Boolean),source_code:[],whitepaper:[],reddit:[info.reddit].filter(Boolean)}};
+  t={name:quote.name||found.name,symbol:quote.symbol||found.symbol,rank:Number(quote.rank||found.rank)||null,circulating_supply:quote.csupply?Number(quote.csupply):null,total_supply:quote.tsupply?Number(quote.tsupply):null,max_supply:quote.msupply?Number(quote.msupply):null};
+  q={price:quote.price_usd!==undefined?Number(quote.price_usd):null,market_cap:quote.market_cap_usd!==undefined?Number(quote.market_cap_usd):null,volume_24h:quote.volume24!==undefined?Number(quote.volume24):null,percent_change_24h:quote.percent_change_24h!==undefined?Number(quote.percent_change_24h):null,percent_change_7d:quote.percent_change_7d!==undefined?Number(quote.percent_change_7d):null,ath_price:info.ath_price?Number(info.ath_price):null};
  }
 }
 text("name",c.name||t.name||id);text("symbol",(c.symbol||t.symbol||"").toUpperCase()+" · "+id);mountTradingView(t.symbol||c.symbol,c.name||t.name||id);document.title=(c.name||t.name||"Asset")+" Research Profile | AhplaX";
