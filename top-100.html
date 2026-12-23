@@ -47,6 +47,19 @@ tbody tr:hover{background:#14233a}
 footer{border-top:1px solid #1d2940;padding:22px;text-align:center;color:#8190a7;font-size:13px}
 :focus-visible{outline:2px solid #55a8ff;outline-offset:3px}
 @media(max-width:650px){header{justify-content:center}nav{justify-content:center}main{padding:32px 14px 60px}.toolbar{flex-direction:column}input{min-width:0;width:100%}button{width:100%}}
+
+.chart-panel{margin:30px 0;padding:22px;background:#101a2c;border:1px solid #24344d;border-radius:12px}
+.chart-head{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap}
+.chart-head h2{font-size:21px;margin-bottom:5px}
+.chart-head .muted{font-size:13px;max-width:620px}
+.chart-control{display:grid;gap:5px;color:#aab6ca;font-size:12px}
+.chart-control select{min-width:210px}
+.chart-summary{color:#8fbfff;font-size:13px;margin:17px 0 8px}
+.chart-scroll{width:100%;overflow-x:auto;overflow-y:hidden;border:1px solid #24344d;border-radius:8px;background:#0b1423}
+#market-chart{display:block;height:330px}
+.chart-note{font-size:12px;margin-top:12px}
+@media(max-width:650px){.chart-panel{padding:15px}.chart-head{align-items:stretch}.chart-control select{width:100%}}
+
 </style>
 </head>
 <body>
@@ -74,6 +87,25 @@ footer{border-top:1px solid #1d2940;padding:22px;text-align:center;color:#8190a7
 <button id="refresh" type="button">Refresh Data</button>
 </div>
 <div class="summary"><span id="count">Loading market data…</span><span id="updated">Source: CoinPaprika API · Auto-refresh: every 5 minutes</span></div>
+
+<section class="chart-panel" aria-labelledby="chart-heading">
+ <div class="chart-head">
+  <div><h2 id="chart-heading">Top 100 Market Data Chart</h2><p class="muted">Compare all 100 listed assets using provider-supplied market metrics. Scroll horizontally to inspect every asset.</p></div>
+  <label class="chart-control">Chart metric
+   <select id="chart-metric" aria-label="Choose chart metric">
+    <option value="market_cap">Market Capitalization</option>
+    <option value="volume_24h">24h Trading Volume</option>
+    <option value="price">Price (USD)</option>
+    <option value="percent_change_24h">24h Change (%)</option>
+    <option value="percent_change_7d">7d Change (%)</option>
+   </select>
+  </label>
+ </div>
+ <div class="chart-summary" id="chart-summary">Chart will appear when market data loads.</div>
+ <div class="chart-scroll" id="chart-scroll"><canvas id="market-chart" role="img" aria-label="Bar chart comparing the selected market metric for the top 100 crypto assets">Chart requires a browser with canvas support.</canvas></div>
+ <p class="muted chart-note">Each bar represents one asset, ordered by provider market rank. This visualization describes market data only; it is not a trust score, forecast, or recommendation.</p>
+</section>
+
 <div class="table-wrap">
 <table>
 <thead><tr><th>Rank</th><th>Asset</th><th>Price (USD)</th><th>Market Cap</th><th>24h Volume</th><th>24h Change</th><th>7d Change</th><th>Circulating Supply</th><th>Total Supply</th><th>Max Supply</th><th>All-Time High</th></tr></thead>
@@ -93,6 +125,69 @@ footer{border-top:1px solid #1d2940;padding:22px;text-align:center;color:#8190a7
  const count=document.getElementById("count");
  const updated=document.getElementById("updated");
  let coins=[];
+
+ const chartMetric=document.getElementById("chart-metric");
+ const chart=document.getElementById("market-chart");
+ const chartSummary=document.getElementById("chart-summary");
+ const chartScroll=document.getElementById("chart-scroll");
+ const metricLabels={market_cap:"Market Capitalization (USD)",volume_24h:"24h Trading Volume (USD)",price:"Price (USD)",percent_change_24h:"24h Change (%)",percent_change_7d:"7d Change (%)"};
+ let chartBars=[];
+ function drawChart(){
+   if(!coins.length||!chart||!chartMetric)return;
+   const metric=chartMetric.value;
+   const values=coins.map(c=>({coin:c,value:c.quotes&&c.quotes.USD?Number(c.quotes.USD[metric]):NaN}))
+     .filter(x=>Number.isFinite(x.value));
+   const dpr=Math.max(1,window.devicePixelRatio||1);
+   const width=Math.max(chartScroll.clientWidth,coins.length*15);
+   const height=330,left=58,right=18,top=24,bottom=58,plotH=height-top-bottom;
+   chart.style.width=width+"px";chart.style.height=height+"px";
+   chart.width=Math.round(width*dpr);chart.height=Math.round(height*dpr);
+   const ctx=chart.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);
+   ctx.clearRect(0,0,width,height);
+   ctx.font="11px Arial";ctx.fillStyle="#91a3bd";ctx.strokeStyle="#24344d";ctx.lineWidth=1;
+   const isChange=metric==="percent_change_24h"||metric==="percent_change_7d";
+   let min=isChange?Math.min(0,...values.map(x=>x.value)):0;
+   let max=Math.max(0,...values.map(x=>x.value));
+   if(max===min){max=min+1;}
+   const pad=(max-min)*.08;min-=isChange?pad:0;max+=pad;
+   const y=v=>top+(max-v)/(max-min)*plotH;
+   for(let i=0;i<=4;i++){
+     const v=max-(max-min)*i/4,yy=y(v);
+     ctx.beginPath();ctx.moveTo(left,yy);ctx.lineTo(width-right,yy);ctx.stroke();
+     const label=isChange?v.toFixed(1)+"%":metric==="price"?"$"+(Math.abs(v)>=1?v.toFixed(2):v.toPrecision(2)): "$"+new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:1}).format(v);
+     ctx.fillText(label,6,yy+4);
+   }
+   const zeroY=y(0);
+   if(isChange){ctx.strokeStyle="#6f829d";ctx.beginPath();ctx.moveTo(left,zeroY);ctx.lineTo(width-right,zeroY);ctx.stroke();}
+   const slot=(width-left-right)/coins.length,barW=Math.max(3,slot*.66);
+   chartBars=[];
+   coins.forEach((coin,i)=>{
+     const q=coin.quotes&&coin.quotes.USD?coin.quotes.USD:{};
+     const v=Number(q[metric]);if(!Number.isFinite(v))return;
+     const x=left+i*slot+(slot-barW)/2,base=isChange?zeroY:y(0),yy=y(v);
+     const h=Math.max(1,Math.abs(base-yy));
+     ctx.fillStyle=isChange?(v>=0?"#32d296":"#ff7a83"):"#2998ff";
+     ctx.fillRect(x,Math.min(base,yy),barW,h);
+     chartBars.push({x:x-barW*.25,w:barW*1.5,coin,value:v});
+     if(i%5===0||i===coins.length-1){
+       ctx.save();ctx.translate(x+barW/2,height-bottom+12);ctx.rotate(-Math.PI/3);
+       ctx.fillStyle="#aab6ca";ctx.fillText((coin.symbol||"").toUpperCase(),0,0);ctx.restore();
+     }
+   });
+   chartSummary=chartSummary||document.getElementById("chart-summary");
+   chartSummary.textContent=coins.length+" assets · "+values.length+" values available · "+metricLabels[metric]+" · Hover a bar for details";
+   chart.title="Top 100 assets: "+metricLabels[metric];
+ }
+ chart.addEventListener("mousemove",event=>{
+   const rect=chart.getBoundingClientRect(),x=event.clientX-rect.left;
+   const hit=chartBars.find(b=>x>=b.x&&x<=b.x+b.w);
+   if(!hit){chart.title="Top 100 assets: "+metricLabels[chartMetric.value];return;}
+   const formatted=(chartMetric.value==="percent_change_24h"||chartMetric.value==="percent_change_7d")?hit.value.toFixed(2)+"%":chartMetric.value==="price"?money(hit.value):compact(hit.value);
+   chart.title="#"+hit.coin.rank+" "+hit.coin.name+" ("+hit.coin.symbol+"): "+formatted;
+ });
+ chartMetric.addEventListener("change",drawChart);
+ window.addEventListener("resize",()=>{if(coins.length)drawChart();});
+
  const money=value=>{
    if(value===null||value===undefined||!Number.isFinite(Number(value)))return "—";
    return new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:Number(value)<1?6:2}).format(Number(value));
@@ -180,6 +275,7 @@ footer{border-top:1px solid #1d2940;padding:22px;text-align:center;color:#8190a7
        .sort((a,b)=>Number(a.rank)-Number(b.rank)).slice(0,100);
      if(!coins.length)throw new Error("No ranked assets were returned");
      render();
+     drawChart();
      updated.textContent="Last updated: "+new Date().toLocaleString()+" · Source: CoinPaprika";
    }catch(error){
      rows.replaceChildren();
