@@ -204,7 +204,7 @@ try{
 }
 text("name",c.name||t.name||id);text("symbol",(c.symbol||t.symbol||"").toUpperCase()+" · "+id);mountTradingView(t.symbol||c.symbol,c.name||t.name||id);document.title=(c.name||t.name||"Asset")+" Research Profile | AhplaX";
 if(c.logo){$("logo").src=c.logo;$("logo").hidden=false;$("logo").addEventListener("error",()=>{$("logo").hidden=true;},{once:true});}
-text("rank",t.rank?"#"+t.rank:"Unranked / unavailable");text("price",usd(q.price));text("cap",compactUsd(q.market_cap));text("volume",usd(q.volume_24h));
+text("rank",t.rank?"#"+t.rank:"Unranked / unavailable");text("price",usd(q.price));text("cap",compactUsd(q.market_cap));text("volume",compactUsd(q.volume_24h));
 text("d1",q.percent_change_24h===null||q.percent_change_24h===undefined?"—":n(q.percent_change_24h)+"%");text("d7",q.percent_change_7d===null||q.percent_change_7d===undefined?"—":n(q.percent_change_7d)+"%");
 text("circ",supplyFmt(t.circulating_supply));text("supply",supplyFmt(t.total_supply)+" / "+supplyFmt(t.max_supply));text("ath",usd(q.ath_price));text("supply-circulating",supplyFmt(t.circulating_supply));text("supply-total",supplyFmt(t.total_supply));text("supply-max",supplyFmt(t.max_supply));
 const fdv=(q.price!==null&&q.price!==undefined&&t.max_supply!==null&&t.max_supply!==undefined)?Number(q.price)*Number(t.max_supply):null;
