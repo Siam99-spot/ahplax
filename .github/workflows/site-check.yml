@@ -204,7 +204,12 @@ jobs:
                 const layout = await page.evaluate(() => ({
                   viewport: document.documentElement.clientWidth,
                   document: document.documentElement.scrollWidth,
-                  body: document.body.scrollWidth
+                  body: document.body.scrollWidth,
+                  offenders: [...document.querySelectorAll('body *')].map(el => {
+                    const r = el.getBoundingClientRect();
+                    const s = getComputedStyle(el);
+                    return {tag: el.tagName, id: el.id, className: String(el.className || '').slice(0,80), left: Math.round(r.left), right: Math.round(r.right), width: Math.round(r.width), scrollWidth: el.scrollWidth, clientWidth: el.clientWidth, overflowX: s.overflowX};
+                  }).filter(x => x.right > window.innerWidth + 2 || x.left < -2 || (x.scrollWidth > x.clientWidth + 8 && !['auto','scroll','hidden','clip'].includes(x.overflowX))).slice(0,12)
                 }));
                 if (layout.document > layout.viewport + 2 || layout.body > layout.viewport + 2) {
                   errors.push(width + 'px ' + path + ': horizontal overflow ' + JSON.stringify(layout));
