@@ -179,13 +179,15 @@ table{max-width:100%}
 </script>
 <script>
 (function(){
- const header=document.querySelector('header'),toggle=document.getElementById('menuToggle'),nav=document.getElementById('siteNav');
- if(!header||!toggle||!nav)return;
- function closeMenu(){header.classList.remove('menu-open');toggle.setAttribute('aria-expanded','false');toggle.querySelector('.menu-icon').textContent='☰';}
- toggle.addEventListener('click',function(){const open=header.classList.toggle('menu-open');toggle.setAttribute('aria-expanded',String(open));toggle.querySelector('.menu-icon').textContent=open?'✕':'☰';});
- nav.addEventListener('click',function(e){if(e.target.closest('a'))closeMenu();});
- document.addEventListener('keydown',function(e){if(e.key==='Escape')closeMenu();});
- window.addEventListener('resize',function(){if(window.innerWidth>760)closeMenu();});
+ const toggle=document.getElementById('menuToggle'),nav=document.getElementById('siteNav'),overlay=document.getElementById('drawerOverlay'),close=document.getElementById('drawerClose');
+ if(!toggle||!nav||!overlay||!close)return;
+ function openDrawer(){document.body.classList.add('drawer-open');toggle.setAttribute('aria-expanded','true');toggle.querySelector('.menu-icon').textContent='×';}
+ function closeDrawer(){document.body.classList.remove('drawer-open');toggle.setAttribute('aria-expanded','false');toggle.querySelector('.menu-icon').textContent='☰';}
+ toggle.addEventListener('click',function(){document.body.classList.contains('drawer-open')?closeDrawer():openDrawer();});
+ close.addEventListener('click',closeDrawer);overlay.addEventListener('click',closeDrawer);
+ nav.addEventListener('click',function(e){if(e.target.closest('a'))closeDrawer();});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeDrawer();});
+ window.addEventListener('resize',function(){if(window.innerWidth>760)closeDrawer();});
 })();
 </script>
 <div class="drawer-overlay" id="drawerOverlay" aria-hidden="true"></div>
