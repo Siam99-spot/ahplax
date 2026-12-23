@@ -105,10 +105,16 @@ async function load(){
     try{const gg=await getJson('https://api.coingecko.com/api/v3/global');globalData=gg.data?{market_cap_usd:gg.data.total_market_cap?.usd,volume_24h_usd:gg.data.total_volume?.usd,bitcoin_dominance_percentage:gg.data.market_cap_percentage?.btc,cryptocurrencies_number:gg.data.active_cryptocurrencies,market_cap_change_24h:gg.data.market_cap_change_percentage_24h_usd}:null;}catch(_){}
    }catch(geckoError){
     source='CoinLore backup';
-    const lore=await getJson('https://api.coinlore.net/api/tickers/?start=0&limit=100');
-    if(!Array.isArray(lore)||!lore.length)throw new Error('CoinPaprika, CoinGecko and CoinLore feeds unavailable');
+    const lorePayload=await getJson('https://api.coinlore.net/api/tickers/?start=0&limit=100');
+    // CoinLore wraps ticker rows in { data: [...], info: {...} }.
+    const lore=Array.isArray(lorePayload)?lorePayload:(Array.isArray(lorePayload?.data)?lorePayload.data:[]);
+    if(!lore.length)throw new Error('CoinLore returned no ticker rows');
     data=normalizeLore(lore);
-    try{const lg=await getJson('https://api.coinlore.net/api/global/');const g=Array.isArray(lg)?lg[0]:lg;globalData=g?{market_cap_usd:Number(g.total_mcap),volume_24h_usd:Number(g.total_volume),bitcoin_dominance_percentage:Number(g.btc_d),cryptocurrencies_number:Number(g.coins_count),market_cap_change_24h:Number(g.mcap_change)}:null;}catch(_){}
+    try{
+     const lg=await getJson('https://api.coinlore.net/api/global/');
+     const g=Array.isArray(lg)?lg[0]:(Array.isArray(lg?.data)?lg.data[0]:lg?.data||lg);
+     globalData=g?{market_cap_usd:Number(g.total_mcap),volume_24h_usd:Number(g.total_volume),bitcoin_dominance_percentage:Number(g.btc_d),cryptocurrencies_number:Number(g.coins_count),market_cap_change_24h:Number(g.mcap_change)}:null;
+    }catch(_){}
    }
   }
   coins=data.filter(c=>Number(c.rank)>0).sort((a,b)=>a.rank-b.rank).slice(0,100);
