@@ -86,9 +86,9 @@ async function getJson(url,timeout=20000){
  finally{clearTimeout(timer);}
 }
 function cleanCoinText(value){
- return String(value??'').replace(/&#x20;|&#32;|&nbsp;/gi,' ').replace(/\\u00a0/g,' ')
-  .split(/\\r?\\n/).filter(line=>!/^\\s*\\|?\\s*:?-{3,}:?\\s*\\|/.test(line)&&!/Circulating\\s+Supply\\s*\\|\\s*Total\\s+Supply/i.test(line))
-  .join(' ').replace(/\\s*\\|\\s*(?:Circulating\\s+Supply|Total\\s+Supply).*$/i,'').replace(/\\s+/g,' ').trim();
+ return String(value??'').replace(/&#x20;|&#32;|&nbsp;/gi,' ').replace(/\u00a0/g,' ')
+  .split(/\r?\n/).filter(line=>!/^\s*\|?\s*:?-{3,}:?\s*\|/.test(line)&&!/Circulating\s+Supply\s*\|\s*Total\s+Supply/i.test(line))
+  .join(' ').replace(/\s*\|\s*(?:Circulating\s+Supply|Total\s+Supply).*$/i,'').replace(/\s+/g,' ').trim();
 }
 function normalizeGecko(list){
  return list.slice(0,100).map(c=>({id:c.id,name:c.name,symbol:String(c.symbol||'').toUpperCase(),rank:c.market_cap_rank||999999,image:c.image,last_updated:c.last_updated,circulating_supply:c.circulating_supply,total_supply:c.total_supply,max_supply:c.max_supply,quotes:{USD:{price:c.current_price,market_cap:c.market_cap,volume_24h:c.total_volume,percent_change_1h:c.price_change_percentage_1h,percent_change_24h:c.price_change_percentage_24h,percent_change_7d:c.price_change_percentage_7d_in_currency,ath_price:c.ath_price??c.ath,sparkline:c.sparkline_in_7d?.price}},sparkline:c.sparkline_in_7d?.price}));
