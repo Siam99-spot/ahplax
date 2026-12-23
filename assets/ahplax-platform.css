@@ -1,40 +1,40 @@
 /* AhplaX unified Market + Analytics + Tools platform layer */
-:root{color-scheme:dark;--ax-bg:#070d18;--ax-panel:#0d1727;--ax-panel2:#111f32;--ax-border:#20334c;--ax-text:#edf4ff;--ax-muted:#91a4bd;--ax-blue:#3b9cff;--ax-green:#21c994;--ax-red:#f16b7d}
+:root{color-scheme:dark;--ax-bg:#080B18;--ax-panel:#0d1426;--ax-panel2:#121d33;--ax-border:#26324a;--ax-text:#FFFFFF;--ax-muted:#9CA3AF;--ax-blue:#00D9F5;--ax-green:#00D9F5;--ax-red:#f16b7d}
 html{background:var(--ax-bg)!important;scroll-behavior:smooth}
-body{background:radial-gradient(ellipse at 50% -360px,rgba(31,91,151,.22),transparent 65%),var(--ax-bg)!important;color:var(--ax-text)!important;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif!important}
-header{position:sticky!important;top:0!important;z-index:1000!important;background:rgba(7,13,24,.96)!important;backdrop-filter:blur(18px)!important;border-bottom:1px solid var(--ax-border)!important;box-shadow:0 8px 28px rgba(0,0,0,.18)}
+body{background:radial-gradient(ellipse at 50% -360px,rgba(0,217,245,.10),transparent 65%),var(--ax-bg)!important;color:var(--ax-text)!important;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif!important}
+header{position:sticky!important;top:0!important;z-index:1000!important;background:rgba(8,11,24,.96)!important;backdrop-filter:blur(18px)!important;border-bottom:1px solid var(--ax-border)!important;box-shadow:0 8px 28px rgba(0,0,0,.18)}
 header .head{max-width:1480px;margin:0 auto}
 header nav,nav#siteNav{gap:5px!important;align-items:center!important}
 header nav a,nav#siteNav a{color:#a9bad0!important;text-decoration:none!important;font-size:12px!important;font-weight:650!important;padding:8px 10px!important;border:1px solid transparent!important;border-radius:8px!important;white-space:nowrap}
-header nav a:hover,nav#siteNav a:hover,header nav a.active{background:#142942!important;border-color:#25496d!important;color:#f2f8ff!important}
+header nav a:hover,nav#siteNav a:hover,header nav a.active{background:#10263a!important;border-color:#15566a!important;color:#f2f8ff!important}
 main{max-width:1480px!important}
 h1,h2,h3,h4{color:#f0f6ff!important;letter-spacing:-.45px}
 p,.sub,.small,.hint,.description{color:var(--ax-muted)}
 section{scroll-margin-top:105px}
 .panel,.card,.project-card,.metric,.market-card,.stat,.feature,.faq,.item,.notice,.tool-card,.analytics-card{background:linear-gradient(145deg,rgba(17,31,50,.98),rgba(10,20,34,.98))!important;border:1px solid var(--ax-border)!important;border-radius:14px!important;box-shadow:0 10px 30px rgba(0,0,0,.12)}
 .project-card,.card,.metric,.market-card,.stat,.feature,.tool-card,.analytics-card{transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
-.project-card:hover,.card:hover,.metric:hover,.market-card:hover,.tool-card:hover,.analytics-card:hover{border-color:#3979ad!important;box-shadow:0 14px 34px rgba(0,0,0,.22)}
+.project-card:hover,.card:hover,.metric:hover,.market-card:hover,.tool-card:hover,.analytics-card:hover{border-color:#087f91!important;box-shadow:0 14px 34px rgba(0,0,0,.22)}
 button,.button,.btn,.refresh{border-radius:9px!important;font-weight:700!important}
 input,select,textarea{background:#091525!important;color:var(--ax-text)!important;border:1px solid #2a405d!important;border-radius:9px!important}
-input:focus,select:focus,textarea:focus{outline:none!important;border-color:var(--ax-blue)!important;box-shadow:0 0 0 3px rgba(59,156,255,.12)!important}
+input:focus,select:focus,textarea:focus{outline:none!important;border-color:var(--ax-blue)!important;box-shadow:0 0 0 3px rgba(0,217,245,.14)!important}
 table{border-collapse:collapse}
 th{background:#14253a!important;color:#9db2cc!important}
 td{border-color:#203149!important}
-tbody tr:hover{background:rgba(45,104,157,.12)!important}
+tbody tr:hover{background:rgba(0,217,245,.08)!important}
 a{transition:color .18s}
 footer{background:rgba(5,10,18,.55)!important;border-top:1px solid var(--ax-border)!important;color:#8295ad!important}
-:focus-visible{outline:2px solid #55a8ff!important;outline-offset:3px}
+:focus-visible{outline:2px solid #00D9F5!important;outline-offset:3px}
 .ax-platform-hub{max-width:1440px;margin:24px auto 34px;padding:0 22px}
 .ax-hub-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:16px}
-.ax-hub-kicker{color:#55b4ff!important;font-size:11px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase}
+.ax-hub-kicker{color:#00D9F5!important;font-size:11px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase}
 .ax-hub-heading h2{font-size:clamp(22px,3vw,30px);margin:5px 0}
 .ax-hub-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .ax-hub-card{display:block;min-width:0;padding:19px;background:linear-gradient(145deg,#12233a,#0b1727);border:1px solid #233a55;border-radius:13px;text-decoration:none!important}
-.ax-hub-card:hover{border-color:#398ed0;transform:translateY(-2px)}
+.ax-hub-card:hover{border-color:#087f91;transform:translateY(-2px)}
 .ax-hub-icon{font-size:21px;margin-bottom:10px}
 .ax-hub-card strong{display:block;color:#edf5ff;font-size:15px;margin-bottom:5px}
 .ax-hub-card span{display:block;color:#91a4bd;font-size:12px;line-height:1.55}
-.ax-hub-link{display:inline-block;margin-top:12px;color:#62b7ff!important;font-size:12px;font-weight:750}
+.ax-hub-link{display:inline-block;margin-top:12px;color:#00D9F5!important;font-size:12px;font-weight:750}
 @media(max-width:760px){
  header{position:sticky!important}
  header .head{display:flex!important;flex-wrap:wrap!important;gap:9px!important;padding:11px 14px!important}
@@ -46,3 +46,20 @@ footer{background:rgba(5,10,18,.55)!important;border-top:1px solid var(--ax-bord
  .ax-hub-card{padding:15px}
 }
 @media(min-width:761px){header .menu-toggle{display:none!important}}
+
+
+/* AhplaX official theme — Dark Navy / Cyan / White */
+:root{color-scheme:dark;--bg:#080B18;--panel:#0d1426;--surface:#0d1426;--surface2:#121d33;--line:#26324a;--border:#26324a;--text:#FFFFFF;--txt:#FFFFFF;--muted:#9CA3AF;--blue:#00D9F5;--accent:#00D9F5;--cyan:#00D9F5;--ax-bg:#080B18;--ax-panel:#0d1426;--ax-panel2:#121d33;--ax-border:#26324a;--ax-text:#FFFFFF;--ax-muted:#9CA3AF;--ax-blue:#00D9F5;--ax-green:#00D9F5}
+html,body{background-color:#080B18!important;color:#FFFFFF!important}
+body{background-image:radial-gradient(ellipse at 50% -360px,rgba(0,217,245,.10),transparent 65%),linear-gradient(180deg,#080B18 0%,#080B18 100%)!important}
+a:not(nav a),.brand,.logo,.eyebrow,.kicker,.section-kicker,.ax-hub-kicker,.ax-hub-link,.link,.accent,.highlight{color:#00D9F5!important}
+header,.head{background:rgba(8,11,24,.97)!important;border-color:#26324a!important}
+header nav a:hover,nav#siteNav a:hover,header nav a.active,nav a.active,.tab.active{background:rgba(0,217,245,.09)!important;border-color:rgba(0,217,245,.34)!important;color:#FFFFFF!important}
+.panel,.card,.project-card,.metric,.market-card,.stat,.feature,.faq,.item,.notice,.tool-card,.analytics-card,.ax-hub-card,.box,.section-card{background:linear-gradient(145deg,#121d33 0%,#0d1426 100%)!important;border-color:#26324a!important}
+button,.button,.btn,.refresh,.primary,.btn-primary,[type=submit]{background:linear-gradient(135deg,#00D9F5,#00a9c2)!important;border:1px solid #00D9F5!important;color:#080B18!important;box-shadow:0 5px 18px rgba(0,217,245,.12)!important}
+button:hover,.button:hover,.btn:hover,.refresh:hover,.primary:hover,.btn-primary:hover{filter:brightness(1.08);box-shadow:0 7px 22px rgba(0,217,245,.2)!important}
+input:focus,select:focus,textarea:focus{border-color:#00D9F5!important;box-shadow:0 0 0 3px rgba(0,217,245,.14)!important}
+th{background:#14243a!important;color:#FFFFFF!important}td{border-color:#26324a!important}tbody tr:hover{background:rgba(0,217,245,.07)!important}
+.ax-hub-kicker{color:#00D9F5!important}.ax-hub-card:hover{border-color:#00D9F5!important;box-shadow:0 10px 28px rgba(0,217,245,.08)!important}
+:focus-visible{outline-color:#00D9F5!important}::selection{background:rgba(0,217,245,.28);color:#FFFFFF}
+@media(prefers-reduced-motion:no-preference){.ax-hub-card,.card,.panel,.project-card,.tool-card,.analytics-card{transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease}}
