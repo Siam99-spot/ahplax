@@ -185,9 +185,22 @@ function mountTradingView(symbol,name){
  outer.append(widget,config);host.append(outer);
  const note=$("tradingview-symbol-note");if(note)note.textContent="Default chart: "+tvSymbol+" · TradingView exchange data availability varies. Use the symbol search inside the chart if this pair is unavailable.";
 }
-const base="https://api.coinpaprika.com/v1/",res=await Promise.all([fetch(base+"coins/"+encodeURIComponent(id)),fetch(base+"tickers/"+encodeURIComponent(id)+"?quotes=USD")]);
-if(!res[0].ok||!res[1].ok)throw Error("Asset data is unavailable from the provider right now.");
-const c=await res[0].json(),t=await res[1].json(),q=t.quotes&&t.quotes.USD?t.quotes.USD:{};
+const base="https://api.coinpaprika.com/v1/";
+let c,t,q,providerLabel="CoinPaprika";
+try{
+ const res=await Promise.all([fetch(base+"coins/"+encodeURIComponent(id)),fetch(base+"tickers/"+encodeURIComponent(id)+"?quotes=USD")]);
+ if(!res[0].ok||!res[1].ok)throw Error("CoinPaprika request failed ("+res[0].status+"/"+res[1].status+")");
+ c=await res[0].json();t=await res[1].json();q=t.quotes&&t.quotes.USD?t.quotes.USD:{};
+}catch(primaryError){
+ providerLabel="CoinGecko fallback";
+ const geckoId=id.includes("-")?id.slice(id.indexOf("-")+1):id;
+ const response=await fetch("https://api.coingecko.com/api/v3/coins/"+encodeURIComponent(geckoId)+"?localization=false&tickers=false&market_data=true&community_data=false&developer_data=false");
+ if(!response.ok)throw Error("Asset data unavailable: CoinPaprika and CoinGecko could not load this profile. Please try again later.");
+ const g=await response.json(),m=g.market_data||{},pick=(obj,key)=>obj&&obj[key]!==undefined?obj[key]:null;
+ c={name:g.name,description:g.description?.en||"",type:(g.categories||[])[0]||"Not specified by provider",is_active:null,tags:g.categories||[],logo:g.image?.large,links:{website:(g.links?.homepage||[]).filter(Boolean),explorer:(g.links?.blockchain_site||[]).filter(Boolean),source_code:(g.links?.repos_url?.github||[]).filter(Boolean),whitepaper:g.links?.whitepaper?[g.links.whitepaper]:[],reddit:g.links?.subreddit_url?[g.links.subreddit_url]:[]}};
+ t={name:g.name,symbol:g.symbol,rank:g.market_cap_rank,circulating_supply:g.market_data?.circulating_supply?.usd??g.market_data?.circulating_supply,total_supply:g.market_data?.total_supply?.usd??g.market_data?.total_supply,max_supply:g.market_data?.max_supply?.usd??g.market_data?.max_supply};
+ q={price:pick(m.current_price,"usd"),market_cap:pick(m.market_cap,"usd"),volume_24h:pick(m.total_volume,"usd"),percent_change_24h:m.price_change_percentage_24h,percent_change_7d:m.price_change_percentage_7d,ath_price:pick(m.ath,"usd")};
+}
 text("name",c.name||t.name||id);text("symbol",(c.symbol||t.symbol||"").toUpperCase()+" · "+id);mountTradingView(t.symbol||c.symbol,c.name||t.name||id);document.title=(c.name||t.name||"Asset")+" Research Profile | AhplaX";
 if(c.logo){$("logo").src=c.logo;$("logo").hidden=false;$("logo").addEventListener("error",()=>{$("logo").hidden=true;},{once:true});}
 text("rank",t.rank?"#"+t.rank:"Unranked / unavailable");text("price",usd(q.price));text("cap",usd(q.market_cap));text("volume",usd(q.volume_24h));
@@ -203,7 +216,7 @@ text("supply-context",ratio===null?"Circulating-to-total ratio unavailable becau
 const rawDescription=String(c.description||"Further Research Required. No independently reviewed project description is available.");const cleanDescription=rawDescription.replace(/&#x20;|&#32;|&nbsp;/gi," ").split(/\r?\n/).filter(line=>!/^\s*\|?\s*:?-{3,}:?\s*\|/.test(line)&&!/Circulating\s+Supply\s*\|\s*Total\s+Supply/i.test(line)).join("\n").trim();text("description",cleanDescription);text("type","Asset type: "+(c.type||"Not specified by provider")+" · Active: "+(c.is_active===true?"Yes":c.is_active===false?"No":"Unknown"));
 const tags=$("tags");tags.replaceChildren();(c.tags||[]).slice(0,8).forEach(tag=>{const s=document.createElement("span");s.className="pill";s.textContent=tag.name||tag;tags.append(s);});
 const l=c.links||{},items=[];["website","explorer","source_code","whitepaper","reddit"].forEach(key=>(l[key]||[]).slice(0,2).forEach(url=>items.push([({website:"Website",explorer:"Explorer",source_code:"Source Code",whitepaper:"Whitepaper",reddit:"Community"})[key],url])));addLinks(items);
-text("updated","Provider data retrieved: "+new Date().toLocaleString()+" · CoinPaprika. AhplaX independent review: Pending.");
+text("updated","Provider data retrieved: "+new Date().toLocaleString()+" · "+providerLabel+". AhplaX independent review: Pending.");
 async function loadHistory(days,canvasId,statusId){
  const status=$(statusId),canvas=$(canvasId),ctx=canvas.getContext("2d");
  const start=new Date();start.setUTCDate(start.getUTCDate()-days);
