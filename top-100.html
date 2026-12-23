@@ -35,7 +35,7 @@ const $=id=>document.getElementById(id),rows=$('coin-rows'),search=$('search'),s
 let coins=[],filter='all',busy=false,activeSource='market data providers';
 const num=(v,d=2)=>Number.isFinite(Number(v))?Number(v).toLocaleString('en-US',{maximumFractionDigits:d}):'—';
 const money=v=>Number.isFinite(Number(v))?'$'+num(v,Number(v)<.01?8:2):'—';
-const compactMoney=v=>{const n=Number(v);if(!Number.isFinite(n))return '—';const a=Math.abs(n);const unit=a>=1e12?'T':a>=1e9?'B':a>=1e6?'M':null;return unit?'
+const compactMoney=v=>{const n=Number(v);if(!Number.isFinite(n))return '—';const a=Math.abs(n);const unit=a>=1e12?'T':a>=1e9?'B':a>=1e6?'M':null;return unit?'$'+(n/(unit==='T'?1e12:unit==='B'?1e9:1e6)).toFixed(2)+unit:money(n)};
 
 const short=v=>Number.isFinite(Number(v))?new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:2}).format(Number(v)):'—';
 const pct=v=>Number.isFinite(Number(v))?((Number(v)>0?'+':'')+num(v,2)+'%'):'—';
