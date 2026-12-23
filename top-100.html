@@ -73,7 +73,7 @@ footer{border-top:1px solid #1d2940;padding:22px;text-align:center;color:#8190a7
 <select id="sort" aria-label="Sort coins"><option value="rank">Sort: Market Rank</option><option value="market_cap">Sort: Market Cap</option><option value="price">Sort: Price</option><option value="volume_24h">Sort: 24h Volume</option><option value="percent_change_24h">Sort: 24h Change</option><option value="percent_change_7d">Sort: 7d Change</option></select>
 <button id="refresh" type="button">Refresh Data</button>
 </div>
-<div class="summary"><span id="count">Loading market data…</span><span id="updated">Source: CoinPaprika API</span></div>
+<div class="summary"><span id="count">Loading market data…</span><span id="updated">Source: CoinPaprika API · Auto-refresh: every 5 minutes</span></div>
 <div class="table-wrap">
 <table>
 <thead><tr><th>Rank</th><th>Asset</th><th>Price (USD)</th><th>Market Cap</th><th>24h Volume</th><th>24h Change</th><th>7d Change</th><th>Circulating Supply</th><th>Total Supply</th><th>Max Supply</th><th>All-Time High</th></tr></thead>
@@ -189,6 +189,7 @@ footer{border-top:1px solid #1d2940;padding:22px;text-align:center;color:#8190a7
  sort.addEventListener("change",render);
  refresh.addEventListener("click",load);
  load();
+ setInterval(()=>{if(!document.hidden)load();},300000);
 })();
 </script>
 </body>
