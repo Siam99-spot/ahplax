@@ -470,15 +470,32 @@ footer{background:#080e19;border-top:1px solid var(--ax-line)!important;color:#8
   async function loadMarketData() {
     refresh.disabled=true; refresh.textContent="Updating…"; status.textContent="Updating market data…";
     try {
-      const results=await Promise.all(assets.map(async asset=>{
-        const response=await fetch("https://api.coinpaprika.com/v1/tickers/"+asset.id);
-        if(!response.ok) throw new Error("Market data request failed");
-        return {asset,data:await response.json()};
-      }));
-      container.replaceChildren(...results.map(item=>makeCard(item.asset,item.data.quotes.USD)));
-      status.textContent="Last updated: "+new Date().toLocaleString()+" · Auto-refreshes every 5 minutes.";
+      let results=[];
+      try {
+        results=await Promise.all(assets.map(async asset=>{
+          const response=await fetch("https://api.coinpaprika.com/v1/tickers/"+asset.id);
+          if(!response.ok) throw new Error("CoinPaprika request failed");
+          const data=await response.json();
+          if(!data.quotes?.USD) throw new Error("CoinPaprika quote missing");
+          return {asset,quote:data.quotes.USD};
+        }));
+      } catch(primaryError) {
+        const ids="bitcoin,ethereum,solana";
+        const response=await fetch("https://api.coingecko.com/api/v3/simple/price?ids="+ids+"&vs_currencies=usd&include_24hr_change=true&include_market_cap=true&include_24hr_vol=true");
+        if(!response.ok) throw new Error("All market data providers unavailable");
+        const fallback=await response.json();
+        results=assets.map(asset=>{
+          const id=asset.symbol==="BTC"?"bitcoin":asset.symbol==="ETH"?"ethereum":"solana";
+          const q=fallback[id];
+          if(!q||q.usd==null) throw new Error("Fallback quote missing");
+          return {asset,quote:{price:q.usd,market_cap:q.usd_market_cap,volume_24h:q.usd_24h_vol,percent_change_24h:q.usd_24h_change}};
+        });
+      }
+      container.replaceChildren(...results.map(item=>makeCard(item.asset,item.quote)));
+      status.textContent="Last updated: "+new Date().toLocaleString()+" · Source: "+(results[0]?.quote?.price!==undefined&&results[0]?.quote?.market_cap!==undefined&&results[0]?.quote?.volume_24h!==undefined&&results[0]?.quote?.percent_change_24h!==undefined&&results[0]?.quote?.__fallback?"CoinGecko":"CoinPaprika / CoinGecko fallback")+" · Auto-refreshes every 5 minutes.";
     } catch(error) {
-      status.textContent="Market data is temporarily unavailable. Please try again later.";
+      container.replaceChildren();
+      status.textContent="Market data is temporarily unavailable from both providers. Please refresh later.";
     } finally { refresh.disabled=false; refresh.textContent="Refresh Data"; }
   }
   refresh.addEventListener("click",loadMarketData);
