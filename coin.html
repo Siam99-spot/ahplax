@@ -221,7 +221,7 @@ text("d1",q.percent_change_24h===null||q.percent_change_24h===undefined?"—":n(
 text("circ",supplyFmt(t.circulating_supply));text("supply",supplyFmt(t.total_supply)+" / "+supplyFmt(t.max_supply));text("ath",usd(q.ath_price));text("supply-circulating",supplyFmt(t.circulating_supply));text("supply-total",supplyFmt(t.total_supply));text("supply-max",supplyFmt(t.max_supply));
 const fdvSupply=t.max_supply??t.total_supply;
 const fdv=(q.price!==null&&q.price!==undefined&&fdvSupply!==null&&fdvSupply!==undefined&&Number(fdvSupply)>0)?Number(q.price)*Number(fdvSupply):null;
-text("fdv-est",fdv===null||!Number.isFinite(fdv)?"—":usd(fdv));
+text("fdv-est",fdv===null||!Number.isFinite(fdv)?"—":compactUsd(fdv));
 const ratio=(t.circulating_supply!==null&&t.circulating_supply!==undefined&&t.total_supply!==null&&Number(t.total_supply)>0)?Number(t.circulating_supply)/Number(t.total_supply)*100:null;
 text("circ-ratio",ratio===null||!Number.isFinite(ratio)?"—":n(ratio)+"%");
 const athGap=(q.price!==null&&q.price!==undefined&&q.ath_price!==null&&Number(q.ath_price)>0)?(Number(q.price)/Number(q.ath_price)-1)*100:null;
