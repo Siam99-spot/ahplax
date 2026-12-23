@@ -403,9 +403,14 @@ const ahplaxLiveFetch=(url,options={})=>{const controller=new AbortController();
 <section id="market-data">
     <h2 class="section-title">Market Data Dashboard</h2>
     <p class="section-description">A snapshot of selected crypto market metrics, shown for educational research.</p>
-    <div class="market-dashboard global-market-dashboard" id="global-market-cards" aria-live="polite">
-        <article class="market-card global-market-card"><span class="market-symbol">GLOBAL</span><h3>Global Market Cap</h3><div class="market-price" id="global-market-cap">Loading…</div><p class="market-status">Total crypto market capitalization</p></article>
-        <article class="market-card global-market-card"><span class="market-symbol">24H</span><h3>24h Trading Volume</h3><div class="market-price" id="global-trading-volume">Loading…</div><p class="market-status">Total crypto trading volume in 24 hours</p></article>
+    <div class="global-market-table-wrap" id="global-market-cards" aria-live="polite" style="width:100%;overflow-x:auto;margin:16px 0 22px;">
+      <table class="global-market-table" style="width:100%;border-collapse:collapse;text-align:left;background:#101a2c;border:1px solid #24344d;border-radius:12px;overflow:hidden;">
+        <thead><tr><th style="padding:13px 16px;border-bottom:1px solid #24344d;">Metric</th><th style="padding:13px 16px;border-bottom:1px solid #24344d;text-align:right;">Value</th></tr></thead>
+        <tbody>
+          <tr><td style="padding:14px 16px;border-bottom:1px solid #24344d;">Global Market Cap</td><td id="global-market-cap" class="market-price" style="padding:14px 16px;border-bottom:1px solid #24344d;text-align:right;font-weight:700;">Loading…</td></tr>
+          <tr><td style="padding:14px 16px;">24h Trading Volume</td><td id="global-trading-volume" class="market-price" style="padding:14px 16px;text-align:right;font-weight:700;">Loading…</td></tr>
+        </tbody>
+      </table>
     </div>
     <div class="market-dashboard" id="market-cards">
         <div class="market-card"><span class="market-symbol">BTC</span><h3>Bitcoin</h3><div class="market-price">Loading…</div><p>Fetching market data</p></div>
