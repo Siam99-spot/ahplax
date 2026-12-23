@@ -232,7 +232,17 @@ async function loadHistory(days,canvasId,statusId){
    if(points.length<2)throw Error("CoinPaprika returned insufficient history");
   }catch(primaryHistoryError){
    historySource="CoinGecko fallback";
-   const geckoId=id.includes("-")?id.slice(id.indexOf("-")+1):id;
+   const normalize=v=>String(v||"").trim().toLowerCase().replace(/[^a-z0-9]/g,"");
+   const guessedId=id.includes("-")?id.slice(id.indexOf("-")+1):id;
+   let geckoId=guessedId;
+   try{
+    const sr=await fetch("https://api.coingecko.com/api/v3/search?query="+encodeURIComponent(t.symbol||c.symbol||c.name||id),{cache:"no-store"});
+    if(sr.ok){
+     const sd=await sr.json(),matches=Array.isArray(sd.coins)?sd.coins.filter(x=>normalize(x.symbol)===normalize(t.symbol||c.symbol)): [];
+     const exact=matches.find(x=>normalize(x.name)===normalize(c.name||t.name))||matches.sort((a,b)=>(a.market_cap_rank||999999)-(b.market_cap_rank||999999))[0];
+     if(exact&&exact.id)geckoId=exact.id;
+    }
+   }catch(mappingError){}
    const gr=await fetch("https://api.coingecko.com/api/v3/coins/"+encodeURIComponent(geckoId)+"/market_chart?vs_currency=usd&days="+days+"&interval=daily",{cache:"no-store"});
    if(!gr.ok)throw Error("CoinPaprika and CoinGecko historical data are unavailable for this asset.");
    const gd=await gr.json();
