@@ -30,7 +30,7 @@
 <script>
 (()=>{
 'use strict';
-const TICKERS='https://api.coinpaprika.com/v1/tickers?quotes=USD&limit=100',GLOBAL='https://api.coinpaprika.com/v1/global';
+const CMC_LISTINGS='https://pro-api.coinmarketcap.com/public-api/v3/cryptocurrency/listings/latest?start=1&limit=100&convert=USD&sort=market_cap',TICKERS='https://api.coinpaprika.com/v1/tickers?quotes=USD&limit=100',GLOBAL='https://api.coinpaprika.com/v1/global';
 const $=id=>document.getElementById(id),rows=$('coin-rows'),search=$('search'),sort=$('sort'),refresh=$('refresh'),metric=$('chart-metric'),canvas=$('market-chart');
 let coins=[],filter='all',busy=false,activeSource='market data providers';
 const num=(v,d=2)=>Number.isFinite(Number(v))?Number(v).toLocaleString('en-US',{maximumFractionDigits:d}):'—';
@@ -93,6 +93,13 @@ function cleanCoinText(value){
   .split(/\r?\n/).filter(line=>!/^\s*\|?\s*:?-{3,}:?\s*\|/.test(line)&&!/Circulating\s+Supply\s*\|\s*Total\s+Supply/i.test(line))
   .join(' ').replace(/\s*\|\s*(?:Circulating\s+Supply|Total\s+Supply).*$/i,'').replace(/\s+/g,' ').trim();
 }
+function normalizeCMC(list){
+ return list.slice(0,100).map(c=>{
+  const q=c.quote?.USD||{},symbol=String(c.symbol||'').toUpperCase(),slug=String(c.slug||'');
+  const fallbackId=(symbol.toLowerCase()+'-'+slug).replace(/[^a-z0-9-]/g,'');
+  return {id:fallbackId||String(c.id),cmcId:c.id,name:c.name,symbol,rank:Number(c.cmc_rank)||999999,image:c.id?'https://s2.coinmarketcap.com/static/img/coins/64x64/'+encodeURIComponent(c.id)+'.png':null,last_updated:q.last_updated||null,circulating_supply:c.circulating_supply,total_supply:c.total_supply,max_supply:c.max_supply,quotes:{USD:{price:q.price,market_cap:q.market_cap,volume_24h:q.volume_24h,percent_change_1h:q.percent_change_1h,percent_change_24h:q.percent_change_24h,percent_change_7d:q.percent_change_7d,ath_price:null,sparkline:null}},sparkline:null};
+ });
+}
 function normalizeGecko(list){
  return list.slice(0,100).map(c=>({id:c.id,name:c.name,symbol:String(c.symbol||'').toUpperCase(),rank:c.market_cap_rank||999999,image:c.image,last_updated:c.last_updated,circulating_supply:c.circulating_supply,total_supply:c.total_supply,max_supply:c.max_supply,quotes:{USD:{price:c.current_price,market_cap:c.market_cap,volume_24h:c.total_volume,percent_change_1h:c.price_change_percentage_1h,percent_change_24h:c.price_change_percentage_24h,percent_change_7d:c.price_change_percentage_7d_in_currency,ath_price:c.ath_price??c.ath,sparkline:c.sparkline_in_7d?.price}},sparkline:c.sparkline_in_7d?.price}));
 }
@@ -103,32 +110,39 @@ function normalizeLore(list){
 async function load(){
  if(busy)return;busy=true;refresh.disabled=true;refresh.textContent='Loading…';$('live-status').textContent='Updating market data…';
  try{
-  let source='CoinPaprika',data=[],globalData=null;
+  let source='CoinMarketCap',data=[],globalData=null;
   try{
-   $('live-status').textContent='Connecting to CoinPaprika…';
-   data=await getJson(TICKERS,20000);
-   if(!Array.isArray(data)||!data.length)throw new Error('Empty CoinPaprika response');
-  }catch(primaryError){
+   $('live-status').textContent='Connecting to CoinMarketCap…';
+   const cmcPayload=await getJson(CMC_LISTINGS,20000);
+   const cmcRows=Array.isArray(cmcPayload?.data)?cmcPayload.data:[];
+   if(!cmcRows.length)throw new Error(cmcPayload?.status?.error_message||'CoinMarketCap returned no listing rows');
+   data=normalizeCMC(cmcRows);
+  }catch(cmcError){
    try{
-    source='CoinGecko fallback';
-    $('live-status').textContent='CoinPaprika unavailable · Trying CoinGecko…';
-    const gecko=await getJson('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=100&page=1&sparkline=true&price_change_percentage=1h%2C24h%2C7d',20000);
-    if(!Array.isArray(gecko)||!gecko.length)throw new Error('CoinGecko returned no assets');
-    data=normalizeGecko(gecko);
-    globalData=null;
-   }catch(geckoError){
-    source='CoinLore backup';
-    $('live-status').textContent='CoinGecko unavailable · Trying CoinLore…';
-    const lorePayload=await getJson('https://api.coinlore.net/api/tickers/?start=0&limit=100',20000);
-    // CoinLore wraps ticker rows in { data: [...], info: {...} }.
-    const lore=Array.isArray(lorePayload)?lorePayload:(Array.isArray(lorePayload?.data)?lorePayload.data:[]);
-    if(!lore.length)throw new Error('CoinLore returned no ticker rows');
-    data=normalizeLore(lore);
+    source='CoinPaprika fallback';
+    $('live-status').textContent='CoinMarketCap unavailable · Trying CoinPaprika…';
+    data=await getJson(TICKERS,20000);
+    if(!Array.isArray(data)||!data.length)throw new Error('CoinPaprika returned no ticker rows');
+   }catch(primaryError){
     try{
-     const lg=await getJson('https://api.coinlore.net/api/global/');
-     const g=Array.isArray(lg)?lg[0]:(Array.isArray(lg?.data)?lg.data[0]:lg?.data||lg);
-     globalData=g?{market_cap_usd:Number(g.total_mcap),volume_24h_usd:Number(g.total_volume),bitcoin_dominance_percentage:Number(g.btc_d),cryptocurrencies_number:Number(g.coins_count),market_cap_change_24h:Number(g.mcap_change)}:null;
-    }catch(_){}
+     source='CoinGecko fallback';
+     $('live-status').textContent='CoinPaprika unavailable · Trying CoinGecko…';
+     const gecko=await getJson('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=100&page=1&sparkline=true&price_change_percentage=1h%2C24h%2C7d',20000);
+     if(!Array.isArray(gecko)||!gecko.length)throw new Error('CoinGecko returned no assets');
+     data=normalizeGecko(gecko);
+    }catch(geckoError){
+     source='CoinLore backup';
+     $('live-status').textContent='CoinGecko unavailable · Trying CoinLore…';
+     const lorePayload=await getJson('https://api.coinlore.net/api/tickers/?start=0&limit=100',20000);
+     const lore=Array.isArray(lorePayload)?lorePayload:(Array.isArray(lorePayload?.data)?lorePayload.data:[]);
+     if(!lore.length)throw new Error('CoinLore returned no ticker rows');
+     data=normalizeLore(lore);
+     try{
+      const lg=await getJson('https://api.coinlore.net/api/global/');
+      const g=Array.isArray(lg)?lg[0]:(Array.isArray(lg?.data)?lg.data[0]:lg?.data||lg);
+      globalData=g?{market_cap_usd:Number(g.total_mcap),volume_24h_usd:Number(g.total_volume),bitcoin_dominance_percentage:Number(g.btc_d),cryptocurrencies_number:Number(g.coins_count),market_cap_change_24h:Number(g.mcap_change)}:null;
+     }catch(_){}
+    }
    }
   }
   coins=data.filter(c=>Number(c.rank)>0).sort((a,b)=>a.rank-b.rank).slice(0,100);
