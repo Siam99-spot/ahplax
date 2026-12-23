@@ -122,6 +122,7 @@ jobs:
 
           print("PASS: local links, assets and HTML fragments resolve")
           print("PASS: robots.txt and shared stylesheet are present")
+          PY
 
       - name: Validate inline JavaScript syntax
         run: |
@@ -166,5 +167,4 @@ jobs:
                       raise SystemExit(f"FAIL: JavaScript syntax in {page} script #{index}\\n{result.stderr}")
                   checked += 1
           print(f"PASS: {checked} inline JavaScript blocks passed Node syntax checks")
-          PY
           PY
