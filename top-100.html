@@ -150,7 +150,7 @@ async function load(){
   }catch(_){}
 
   if(!coins.length)throw new Error('No ranked coins returned');
-  if(globalData){$('global-cap').textContent=money(globalData.market_cap_usd);$('global-volume').textContent=money(globalData.volume_24h_usd);$('btc-dom').textContent=Number.isFinite(Number(globalData.bitcoin_dominance_percentage))?num(globalData.bitcoin_dominance_percentage,2)+'%':'—';$('crypto-count').textContent=num(globalData.cryptocurrencies_number,0);}
+  if(globalData){$('global-cap').textContent=compactMoney(globalData.market_cap_usd);$('global-volume').textContent=compactMoney(globalData.volume_24h_usd);$('btc-dom').textContent=Number.isFinite(Number(globalData.bitcoin_dominance_percentage))?num(globalData.bitcoin_dominance_percentage,2)+'%':'—';$('crypto-count').textContent=num(globalData.cryptocurrencies_number,0);}
   let capChange=Number(globalData?.market_cap_change_24h);
   if(!Number.isFinite(capChange)){try{const cg=await getJson('https://api.coingecko.com/api/v3/global');capChange=Number(cg?.data?.market_cap_change_percentage_24h_usd);}catch(_){capChange=NaN;}}
   if(Number.isFinite(capChange)){$('global-change').textContent=(capChange>0?'▲ ':capChange<0?'▼ ':'')+pct(capChange)+' · 24h';$('global-change').className='foot '+(capChange>0?'green':capChange<0?'red':'');}
