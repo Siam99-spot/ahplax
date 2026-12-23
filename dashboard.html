@@ -87,6 +87,20 @@ table{max-width:100%}
  .metric strong{font-size:18px!important}
 }
 
+
+/* Mobile navigation: compact hamburger menu */
+.menu-toggle{display:none;align-items:center;justify-content:center;gap:9px;background:#101c2d;color:#fff;border:1px solid rgba(90,160,255,.35);border-radius:10px;padding:9px 13px;font-size:15px;font-weight:700;cursor:pointer}
+.menu-toggle .menu-icon{font-size:21px;line-height:1;color:#58b5ff}
+@media(max-width:760px){
+ header{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;padding:13px 14px!important;position:relative;z-index:1000}
+ header .menu-toggle{display:inline-flex;order:2;margin-left:auto;min-height:44px}
+ header nav#siteNav{display:none!important;order:3;flex:0 0 100%!important;width:100%!important;max-height:70vh;overflow-y:auto!important;overflow-x:hidden!important;flex-direction:column!important;align-items:stretch!important;gap:5px!important;padding:10px!important;margin:0!important;background:#0b1422;border:1px solid rgba(90,160,255,.25);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.35);white-space:normal!important}
+ header.menu-open nav#siteNav{display:flex!important}
+ header nav#siteNav a{display:flex!important;align-items:center;min-height:43px;width:100%;box-sizing:border-box;padding:10px 12px!important;margin:0!important;border:1px solid rgba(120,160,210,.12);border-radius:8px;white-space:normal!important;text-decoration:none}
+ header nav#siteNav a:active{background:rgba(56,165,255,.14)}
+}
+@media(min-width:761px){header nav#siteNav{display:flex!important}}
+
 </style>
 <meta name="description" content="Explore the AhplaX research dashboard, project review status, evidence records, and Trust Intelligence framework.">
 <meta name="theme-color" content="#080d18">
@@ -97,7 +111,8 @@ table{max-width:100%}
 <body>
 <header>
 <a class="brand" href="index.html">AhplaX</a>
-<nav>
+<button class="menu-toggle" id="menuToggle" type="button" aria-controls="siteNav" aria-expanded="false"><span class="menu-icon" aria-hidden="true">☰</span><span>Menu</span></button>
+<nav id="siteNav">
 <a href="index.html">Home</a>
 <a href="top-100.html">Top 100 Coins</a>
 <a href="comparison.html">Project Comparison</a>
@@ -171,5 +186,22 @@ table{max-width:100%}
 </section>
 </main>
 <footer>AhplaX · Research Beyond The Market. · Educational research only.</footer>
+<script>
+(function(){
+ const header=document.querySelector('header');
+ const toggle=document.getElementById('menuToggle');
+ const nav=document.getElementById('siteNav');
+ if(!header||!toggle||!nav)return;
+ function closeMenu(){header.classList.remove('menu-open');toggle.setAttribute('aria-expanded','false');toggle.querySelector('.menu-icon').textContent='☰';}
+ toggle.addEventListener('click',function(){
+  const open=header.classList.toggle('menu-open');
+  toggle.setAttribute('aria-expanded',String(open));
+  toggle.querySelector('.menu-icon').textContent=open?'✕':'☰';
+ });
+ nav.addEventListener('click',function(e){if(e.target.closest('a'))closeMenu();});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeMenu();});
+ window.addEventListener('resize',function(){if(window.innerWidth>760)closeMenu();});
+})();
+</script>
 </body>
 </html>
