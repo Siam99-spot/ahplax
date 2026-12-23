@@ -499,12 +499,12 @@ const ahplaxLiveFetch=(url,options={})=>{const controller=new AbortController();
     return article;
   }
   async function loadMarketData() {
-    refresh.disabled=true; refresh.textContent="Updating…"; status.textContent="Updating market data…";
+    refresh.disabled=true; refresh.textContent="Updating…"; status.textContent="Connecting to live market data…";
+    let results=[], marketSource="CoinPaprika";
     try {
-      let results=[]; let marketSource="CoinPaprika";
       try {
         results=await Promise.all(assets.map(async asset=>{
-          const response=await ahplaxLiveFetch("https://api.coinpaprika.com/v1/tickers/"+asset.id);
+          const response=await ahplaxLiveFetch("https://api.coinpaprika.com/v1/tickers/"+asset.id,{cache:"no-store"});
           if(!response.ok) throw new Error("CoinPaprika request failed");
           const data=await response.json();
           if(!data.quotes?.USD) throw new Error("CoinPaprika quote missing");
@@ -513,16 +513,17 @@ const ahplaxLiveFetch=(url,options={})=>{const controller=new AbortController();
       } catch(primaryError) {
         marketSource="CoinGecko";
         const ids="bitcoin,ethereum,solana";
-        const response=await ahplaxLiveFetch("https://api.coingecko.com/api/v3/simple/price?ids="+ids+"&vs_currencies=usd&include_24hr_change=true&include_market_cap=true&include_24hr_vol=true");
-        if(!response.ok) throw new Error("All market data providers unavailable");
+        const response=await ahplaxLiveFetch("https://api.coingecko.com/api/v3/simple/price?ids="+ids+"&vs_currencies=usd&include_24hr_change=true&include_market_cap=true&include_24hr_vol=true",{cache:"no-store"});
+        if(!response.ok) throw new Error("CoinGecko request failed");
         const fallback=await response.json();
         results=assets.map(asset=>{
           const id=asset.symbol==="BTC"?"bitcoin":asset.symbol==="ETH"?"ethereum":"solana";
           const q=fallback[id];
-          if(!q||q.usd==null) throw new Error("Fallback quote missing");
+          if(!q||q.usd==null) throw new Error("CoinGecko quote missing");
           return {asset,quote:{price:q.usd,market_cap:q.usd_market_cap,volume_24h:q.usd_24h_vol,percent_change_24h:q.usd_24h_change}};
         });
       }
+      if(!results.length) throw new Error("No market quotes returned");
       container.replaceChildren(...results.map(item=>makeCard(item.asset,item.quote)));
       status.textContent="Last updated: "+new Date().toLocaleString()+" · Source: "+marketSource+" · Auto-refreshes every 5 minutes.";
     } catch(primaryError) {
@@ -534,15 +535,14 @@ const ahplaxLiveFetch=(url,options={})=>{const controller=new AbortController();
         const rows=Array.isArray(payload)?payload:(Array.isArray(payload?.data)?payload.data:[]);
         results=assets.map(asset=>{
           const item=rows.find(x=>String(x.symbol).toUpperCase()===asset.symbol);
-          if(!item) throw new Error("Backup quote missing");
+          if(!item) throw new Error("CoinLore quote missing");
           return {asset,quote:{price:Number(item.price_usd),market_cap:Number(item.market_cap_usd),volume_24h:Number(item.volume24),percent_change_24h:Number(item.percent_change_24h)}};
         });
-        if(results.some(x=>!Number.isFinite(x.quote.price))) throw new Error("Backup data invalid");
+        if(results.some(x=>!Number.isFinite(x.quote.price))) throw new Error("CoinLore data invalid");
         container.replaceChildren(...results.map(item=>makeCard(item.asset,item.quote)));
         status.textContent="Last updated: "+new Date().toLocaleString()+" · Source: "+marketSource+" · Auto-refreshes every 5 minutes.";
       } catch(backupError) {
-        container.replaceChildren();
-        status.textContent="Market data is temporarily unavailable from all providers. Please refresh later.";
+        status.textContent="Live market data is temporarily unavailable. Check your connection and press Refresh Data.";
       }
     } finally { refresh.disabled=false; refresh.textContent="Refresh Data"; }
   }
