@@ -19,7 +19,7 @@
 <script>
 (async function(){
 const $=id=>document.getElementById(id),id=new URLSearchParams(location.search).get("id");
-$("reload-profile").addEventListener("click",()=>location.reload());
+$("reload-profile").addEventListener("click",()=>{const b=$("reload-profile");b.disabled=true;b.textContent="Refreshing…";location.reload();});
 const text=(id,v)=>$(id).textContent=v===null||v===undefined||v===""?"—":String(v);
 const n=v=>v===null||v===undefined||!Number.isFinite(Number(v))?"—":new Intl.NumberFormat("en-US",{maximumFractionDigits:2}).format(Number(v));
 const compact=v=>v===null||v===undefined||!Number.isFinite(Number(v))?"—":new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:2}).format(Number(v));
@@ -31,7 +31,7 @@ const base="https://api.coinpaprika.com/v1/",res=await Promise.all([fetch(base+"
 if(!res[0].ok||!res[1].ok)throw Error("Asset data is unavailable from the provider right now.");
 const c=await res[0].json(),t=await res[1].json(),q=t.quotes&&t.quotes.USD?t.quotes.USD:{};
 text("name",c.name||t.name||id);text("symbol",(c.symbol||t.symbol||"").toUpperCase()+" · "+id);document.title=(c.name||t.name||"Asset")+" Research Profile | AhplaX";
-if(c.logo){$("logo").src=c.logo;$("logo").hidden=false;}
+if(c.logo){$("logo").src=c.logo;$("logo").hidden=false;$("logo").addEventListener("error",()=>{$("logo").hidden=true;},{once:true});}
 text("rank",t.rank?"#"+t.rank:"Unranked / unavailable");text("price",usd(q.price));text("cap",usd(q.market_cap));text("volume",usd(q.volume_24h));
 text("d1",q.percent_change_24h===null||q.percent_change_24h===undefined?"—":n(q.percent_change_24h)+"%");text("d7",q.percent_change_7d===null||q.percent_change_7d===undefined?"—":n(q.percent_change_7d)+"%");
 text("circ",compact(t.circulating_supply));text("supply",compact(t.total_supply)+" / "+compact(t.max_supply));text("ath",usd(q.ath_price));
