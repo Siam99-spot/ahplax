@@ -13,6 +13,9 @@ AhplaX is a public, research-first crypto information site. It separates provide
 
 Market figures are supplied by third-party providers, may be delayed or unavailable, and may differ across providers and exchanges. Provider fallback does not constitute independent verification.
 
+### Exchange directory
+- `exchanges.html` — neutral directory of major centralized exchange brands and official website links; not a ranking or endorsement.
+
 ### Research and transparency
 - `dashboard.html` — research status and coverage summary.
 - `bitcoin.html`, `ethereum.html`, `solana.html` — project research pages.
