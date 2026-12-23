@@ -94,7 +94,11 @@ footer{border-top:1px solid #1d2940;padding:22px;text-align:center;color:#8190a7
    if(value===null||value===undefined||!Number.isFinite(Number(value)))return "—";
    return new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:Number(value)<1?6:2}).format(Number(value));
  };
- const quantity=value=>{\n   if(value===null||value===undefined||!Number.isFinite(Number(value)))return "—";\n   return new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:2}).format(Number(value));\n };\n const compact=value=>{
+ const quantity=value=>{
+   if(value===null||value===undefined||!Number.isFinite(Number(value)))return "—";
+   return new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:2}).format(Number(value));
+ };
+ const compact=value=>{
    if(value===null||value===undefined||!Number.isFinite(Number(value)))return "—";
    return "$"+new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:2}).format(Number(value));
  };
@@ -135,12 +139,18 @@ footer{border-top:1px solid #1d2940;padding:22px;text-align:center;color:#8190a7
      tr.append(cell(compact(quote.volume_24h)));
      const change=Number(quote.percent_change_24h);
      tr.append(cell(Number.isFinite(change)?(change>0?"+":"")+change.toFixed(2)+"%":"—","change "+(change>=0?"up":"down")));
+     const change7=Number(quote.percent_change_7d);
+     tr.append(cell(Number.isFinite(change7)?(change7>0?"+":"")+change7.toFixed(2)+"%":"—","change "+(change7>=0?"up":"down")));
+     tr.append(cell(quantity(c.circulating_supply)));
+     tr.append(cell(quantity(c.total_supply)));
+     tr.append(cell(quantity(c.max_supply)));
+     tr.append(cell(money(quote.ath_price)));
      fragment.append(tr);
    });
    rows.replaceChildren();
    if(!visible.length){
      const tr=document.createElement("tr"),td=cell("No matching coins found.","state");
-     td.colSpan=6;tr.append(td);fragment.append(tr);
+     td.colSpan=11;tr.append(td);fragment.append(tr);
    }
    rows.append(fragment);
    count.textContent=visible.length+" of "+coins.length+" coins shown · Price, market cap, volume, changes, supply & ATH · Ranked by market data provider";
