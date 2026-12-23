@@ -247,7 +247,63 @@ footer{background:#080e19;border-top:1px solid var(--ax-line)!important;color:#8
 <footer>AhplaX · Research Beyond The Market. · Educational information only.</footer>
 
 <script>
-(function(){const t=document.getElementById('menuToggle'),n=document.getElementById('siteNav'),o=document.getElementById('drawerOverlay'),x=document.getElementById('drawerClose');if(!t||!n||!o||!x)return;function open(){document.body.classList.add('drawer-open');t.setAttribute('aria-expanded','true');t.querySelector('.menu-icon').textContent='×';}function close(){document.body.classList.remove('drawer-open');t.setAttribute('aria-expanded','false');t.querySelector('.menu-icon').textContent='☰';}t.addEventListener('click',()=>document.body.classList.contains('drawer-open')?close():open());x.addEventListener('click',close);o.addEventListener('click',close);n.addEventListener('click',e=>{if(e.target.closest('a'))close();});document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});window.addEventListener('resize',()=>{if(innerWidth>760)close();});})();
+(()=>{
+'use strict';
+const API='https://api.coinpaprika.com/v1/tickers?quotes=USD';
+const rows=document.getElementById('coin-rows'),search=document.getElementById('search'),sort=document.getElementById('sort'),refresh=document.getElementById('refresh'),count=document.getElementById('count'),updated=document.getElementById('updated'),metric=document.getElementById('chart-metric'),canvas=document.getElementById('market-chart'),summary=document.getElementById('chart-summary');
+let coins=[],loading=false;
+const number=(v,d=2)=>Number.isFinite(Number(v))?Number(v).toLocaleString('en-US',{maximumFractionDigits:d}):'—';
+const money=v=>Number.isFinite(Number(v))?'
+</body>
+</html>
++number(v, Number(v)<1?8:2):'—';
+const compact=v=>Number.isFinite(Number(v))?new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:2}).format(v):'—';
+const pct=v=>Number.isFinite(Number(v))?((Number(v)>0?'+':'')+number(v,2)+'%'):'—';
+const safe=(v)=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const value=(c,k)=>k==='price'?c.quotes?.USD?.price:k==='market_cap'?c.quotes?.USD?.market_cap:k==='volume_24h'?c.quotes?.USD?.volume_24h:k==='percent_change_24h'?c.quotes?.USD?.percent_change_24h:k==='percent_change_7d'?c.quotes?.USD?.percent_change_7d:c.rank;
+function render(){
+ const q=search.value.trim().toLowerCase(),key=sort.value;
+ const list=coins.filter(c=>(c.name+' '+c.symbol).toLowerCase().includes(q)).sort((a,b)=>{if(key==='rank')return a.rank-b.rank;const av=value(a,key),bv=value(b,key);return (Number(bv)||-Infinity)-(Number(av)||-Infinity);});
+ count.textContent=list.length+' of '+coins.length+' assets shown · Top 100 by market rank';
+ rows.replaceChildren();
+ if(!list.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=11;td.className='state';td.textContent='No matching assets found.';tr.append(td);rows.append(tr);draw(list);return;}
+ const frag=document.createDocumentFragment();
+ list.forEach(c=>{
+  const qd=c.quotes?.USD||{},tr=document.createElement('tr');
+  const logo=document.createElement('img');logo.className='coin-logo';logo.alt='';logo.loading='lazy';logo.src='https://static.coinpaprika.com/coin/'+encodeURIComponent(c.id)+'/logo.png';logo.onerror=()=>{const f=document.createElement('span');f.className='coin-fallback';f.textContent=safe((c.symbol||'?').slice(0,4));logo.replaceWith(f);};
+  const asset=document.createElement('td');asset.style.textAlign='left';const cell=document.createElement('div');cell.className='coin-cell';cell.append(logo);const a=document.createElement('a');a.className='coin-name';a.href='coin.html?id='+encodeURIComponent(c.id);a.textContent=c.name;a.style.textDecoration='none';const sym=document.createElement('span');sym.className='symbol';sym.textContent=c.symbol;const namewrap=document.createElement('span');namewrap.append(a,sym);cell.append(namewrap);asset.append(cell);
+  const cells=[c.rank,asset,money(qd.price),money(qd.market_cap),money(qd.volume_24h),pct(qd.percent_change_24h),pct(qd.percent_change_7d),number(c.circulating_supply,0),number(c.total_supply,0),number(c.max_supply,0),money(qd.ath_price)];
+  cells.forEach((v,i)=>{const td=document.createElement('td');if(i===1)td.replaceWith(asset);else{td.textContent=String(v);if(i===5||i===6)td.className='change '+(Number(i===5?qd.percent_change_24h:qd.percent_change_7d)>=0?'up':'down');tr.append(td);}});
+  frag.append(tr);
+ });
+ rows.append(frag);draw(list);
+}
+function draw(list=coins){
+ const dpr=window.devicePixelRatio||1,w=Math.max(canvas.parentElement.clientWidth, Math.min(list.length*13,1500)),h=300;
+ canvas.style.width=w+'px';canvas.style.height=h+'px';canvas.width=Math.round(w*dpr);canvas.height=h*dpr;
+ const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);
+ const vals=list.map(c=>Number(value(c,metric.value))).filter(Number.isFinite),max=Math.max(...vals.map(Math.abs),1),pad={l:42,r:12,t:18,b:48},cw=w-pad.l-pad.r,ch=h-pad.t-pad.b;
+ ctx.strokeStyle='#263852';ctx.lineWidth=1;ctx.font='11px Arial';ctx.fillStyle='#91a4bd';
+ for(let i=0;i<=4;i++){const y=pad.t+ch*i/4;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(w-pad.r,y);ctx.stroke();ctx.fillText(number(max*(4-i)/4,1),4,y+4);}
+ const gap=2,bw=Math.max(2,(cw/Math.max(list.length,1))-gap);
+ list.forEach((c,i)=>{const v=Number(value(c,metric.value));if(!Number.isFinite(v))return;const bh=Math.max(2,Math.abs(v)/max*ch),x=pad.l+i*(cw/Math.max(list.length,1))+gap/2,y=pad.t+ch-bh;ctx.fillStyle=v>=0?'#299dff':'#f06c82';ctx.fillRect(x,y,bw,bh);});
+ ctx.save();ctx.translate(pad.l,h-8);ctx.fillStyle='#91a4bd';ctx.font='10px Arial';ctx.fillText('Assets ordered by market rank · '+list.length+' shown',0,0);ctx.restore();
+ summary.textContent='Metric: '+metric.options[metric.selectedIndex].text+' · '+list.length+' assets · bars show provider-reported values';
+}
+async function load(){
+ if(loading)return;loading=true;refresh.disabled=true;refresh.textContent='Loading…';
+ try{
+  const r=await fetch(API,{cache:'no-store'});if(!r.ok)throw new Error('Market data provider returned HTTP '+r.status);
+  const data=await r.json();coins=data.filter(c=>Number.isFinite(Number(c.rank))&&c.rank>0).sort((a,b)=>a.rank-b.rank).slice(0,100);
+  if(!coins.length)throw new Error('No ranked assets were returned.');
+  render();updated.textContent='Source: CoinPaprika API · Updated '+new Date().toLocaleString()+' · Auto-refresh every 5 minutes';
+ }catch(e){if(!coins.length){rows.innerHTML='<tr><td colspan="11" class="state">Market data could not be loaded. Check your connection and try Refresh Data.</td></tr>';count.textContent='Market data unavailable';summary.textContent='Chart unavailable until data loads.';}updated.textContent='Data source error: '+e.message;}
+ finally{loading=false;refresh.disabled=false;refresh.textContent='Refresh Data';}
+}
+search.addEventListener('input',render);sort.addEventListener('change',render);metric.addEventListener('change',()=>draw());refresh.addEventListener('click',load);
+window.addEventListener('resize',()=>draw());
+load();setInterval(()=>{if(!document.hidden)load();},300000);
+})();
 </script>
 </body>
 </html>
