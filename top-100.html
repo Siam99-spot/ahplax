@@ -24,7 +24,7 @@ h1{font-size:clamp(32px,5vw,46px);margin:8px 0}
 .notice{margin:22px 0;padding:15px 18px;background:#101a2c;border:1px solid #30415b;border-radius:10px;color:#c5d0e0;font-size:14px}
 .toolbar{display:flex;gap:12px;flex-wrap:wrap;margin:22px 0}
 input{flex:1;min-width:220px;padding:12px 14px;background:#101a2c;border:1px solid #30435f;border-radius:8px;color:#fff;font-size:14px}
-button{padding:12px 18px;background:#168cff;color:#fff;border:0;border-radius:8px;font-weight:bold;cursor:pointer}
+select{padding:12px 14px;background:#101a2c;border:1px solid #30435f;border-radius:8px;color:#fff;font-size:14px;min-width:190px}\nbutton{padding:12px 18px;background:#168cff;color:#fff;border:0;border-radius:8px;font-weight:bold;cursor:pointer}
 button:disabled{opacity:.6;cursor:wait}
 .summary{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#93a2b8;font-size:13px;margin:12px 0}
 .table-wrap{overflow-x:auto;border:1px solid #24344d;border-radius:11px;background:#101a2c}
@@ -85,7 +85,7 @@ footer{border-top:1px solid #1d2940;padding:22px;text-align:center;color:#8190a7
 (function(){
  const endpoint="https://api.coinpaprika.com/v1/tickers?quotes=USD";
  const rows=document.getElementById("coin-rows");
- const search=document.getElementById("search");
+ const search=document.getElementById("search");\n const sort=document.getElementById("sort");
  const refresh=document.getElementById("refresh");
  const count=document.getElementById("count");
  const updated=document.getElementById("updated");
@@ -110,7 +110,14 @@ footer{border-top:1px solid #1d2940;padding:22px;text-align:center;color:#8190a7
  }
  function render(){
    const q=search.value.trim().toLowerCase();
-   const visible=coins.filter(c=>(c.name+" "+c.symbol).toLowerCase().includes(q));
+   const key=sort.value;
+   const visible=coins.filter(c=>(c.name+" "+c.symbol).toLowerCase().includes(q)).sort((a,b)=>{
+     if(key==="rank")return Number(a.rank)-Number(b.rank);
+     const av=key==="price"||key==="market_cap"||key==="volume_24h"||key==="percent_change_24h"||key==="percent_change_7d"?Number((c=>c&&c.USD?c.USD[key]:null)(a.quotes)):Number(a[key]);
+     const bv=Number((c=>c&&c.USD?c.USD[key]:null)(b.quotes));
+     if(!Number.isFinite(av))return 1;if(!Number.isFinite(bv))return -1;
+     return bv-av;
+   });
    const fragment=document.createDocumentFragment();
    visible.forEach(c=>{
      const quote=c.quotes&&c.quotes.USD?c.quotes.USD:{};
@@ -170,12 +177,12 @@ footer{border-top:1px solid #1d2940;padding:22px;text-align:center;color:#8190a7
    }catch(error){
      rows.replaceChildren();
      const tr=document.createElement("tr"),td=cell("Market data is temporarily unavailable. Please try refreshing later.","state");
-     td.colSpan=6;tr.append(td);rows.append(tr);
+     td.colSpan=11;tr.append(td);rows.append(tr);
      count.textContent="Unable to load market data";
      updated.textContent="Source: CoinPaprika API";
    }finally{refresh.disabled=false;refresh.textContent="Refresh Data";}
  }
- search.addEventListener("input",render);
+ search.addEventListener("input",render);\n sort.addEventListener("change",render);
  refresh.addEventListener("click",load);
  load();
 })();
