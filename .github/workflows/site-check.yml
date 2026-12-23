@@ -42,7 +42,7 @@ jobs:
                   raise SystemExit(f"FAIL: {page} must contain exactly one closing </html>")
               if not re.search(r"<title(?:\\s|>)", source, re.I):
                   raise SystemExit(f"FAIL: {page} is missing a title")
-              if not re.search(r'<meta\\s+[^>]*name=["\\']viewport["\\']', source, re.I):
+              if not re.search(r"""<meta\\s+[^>]*name=["']viewport["']""", source, re.I):
                   raise SystemExit(f"FAIL: {page} is missing the mobile viewport meta tag")
               parser = SafeHTMLParser()
               parser.feed(source)
