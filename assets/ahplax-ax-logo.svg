@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 120" role="img" aria-labelledby="title">
+<title id="title">AhplaX AX logo</title>
+<defs>
+ <linearGradient id="axBlue" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#0878ff"/><stop offset="1" stop-color="#00d9f5"/></linearGradient>
+ <linearGradient id="axWhite" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#b8eaff"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<path d="M18 103 72 15 105 55 88 55 72 37 48 78 76 78Z" fill="url(#axWhite)"/>
+<path d="M75 103 126 51 160 51 126 84 145 103 119 103 108 92 97 103Z" fill="url(#axWhite)"/>
+<path d="M43 78 163 7 83 68Z" fill="url(#axBlue)" filter="url(#glow)"/>
+</svg>
