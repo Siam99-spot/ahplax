@@ -167,6 +167,7 @@ $("reload-profile").addEventListener("click",()=>{const b=$("reload-profile");b.
 const text=(id,v)=>$(id).textContent=v===null||v===undefined||v===""?"—":String(v);
 const n=v=>v===null||v===undefined||!Number.isFinite(Number(v))?"—":new Intl.NumberFormat("en-US",{maximumFractionDigits:2}).format(Number(v));
 const compact=v=>v===null||v===undefined||!Number.isFinite(Number(v))?"—":new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:2}).format(Number(v));
+const supplyFmt=v=>{if(v===null||v===undefined||v===""||!Number.isFinite(Number(v)))return "—";const x=Number(v);if(Math.abs(x)>=1e12)return n(x/1e12)+"T";if(Math.abs(x)>=1e9)return n(x/1e9)+"B";if(Math.abs(x)>=1e6)return n(x/1e6)+"M";return new Intl.NumberFormat("en-US",{maximumFractionDigits:2}).format(x);};
 const usd=v=>v===null||v===undefined||!Number.isFinite(Number(v))?"—":new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:Number(v)<1?6:2}).format(Number(v));
 function addLinks(items){const box=$("links");box.replaceChildren();let count=0;items.forEach(([label,url])=>{if(typeof url!=="string"||!/^https?:\/\//i.test(url))return;const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=label;box.append(a);count++;});if(!count)box.textContent="No provider links available.";}
 if(!id||!/^[a-z0-9-]+$/i.test(id)){$("error").hidden=false;$("error").textContent="Invalid or missing coin ID. Please open a profile from Top 100 Coins.";text("name","Profile unavailable");return;}
@@ -191,7 +192,7 @@ text("name",c.name||t.name||id);text("symbol",(c.symbol||t.symbol||"").toUpperCa
 if(c.logo){$("logo").src=c.logo;$("logo").hidden=false;$("logo").addEventListener("error",()=>{$("logo").hidden=true;},{once:true});}
 text("rank",t.rank?"#"+t.rank:"Unranked / unavailable");text("price",usd(q.price));text("cap",usd(q.market_cap));text("volume",usd(q.volume_24h));
 text("d1",q.percent_change_24h===null||q.percent_change_24h===undefined?"—":n(q.percent_change_24h)+"%");text("d7",q.percent_change_7d===null||q.percent_change_7d===undefined?"—":n(q.percent_change_7d)+"%");
-text("circ",compact(t.circulating_supply));text("supply",compact(t.total_supply)+" / "+compact(t.max_supply));text("ath",usd(q.ath_price));text("supply-circulating",compact(t.circulating_supply));text("supply-total",compact(t.total_supply));text("supply-max",compact(t.max_supply));
+text("circ",supplyFmt(t.circulating_supply));text("supply",supplyFmt(t.total_supply)+" / "+supplyFmt(t.max_supply));text("ath",usd(q.ath_price));text("supply-circulating",supplyFmt(t.circulating_supply));text("supply-total",supplyFmt(t.total_supply));text("supply-max",supplyFmt(t.max_supply));
 const fdv=(q.price!==null&&q.price!==undefined&&t.max_supply!==null&&t.max_supply!==undefined)?Number(q.price)*Number(t.max_supply):null;
 text("fdv-est",fdv===null||!Number.isFinite(fdv)?"—":usd(fdv));
 const ratio=(t.circulating_supply!==null&&t.circulating_supply!==undefined&&t.total_supply!==null&&Number(t.total_supply)>0)?Number(t.circulating_supply)/Number(t.total_supply)*100:null;
