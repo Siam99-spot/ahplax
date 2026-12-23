@@ -110,7 +110,27 @@ footer {
     h1 { font-size:32px; }
     main { padding:25px 15px; }
 }
+
+/* Responsive and accessibility refinements */
+html{scroll-behavior:smooth;max-width:100%;overflow-x:hidden}
+body{max-width:100%;overflow-x:hidden}
+img,iframe,video,svg{max-width:100%}
+nav{flex-wrap:wrap}
+a,button{overflow-wrap:anywhere}
+:focus-visible{outline:2px solid #55a8ff;outline-offset:3px}
+@media(max-width:600px){
+  header{gap:12px}
+  nav{width:100%;justify-content:center;gap:10px 14px}
+  nav a{font-size:13px}
+  main{width:100%;padding-left:16px;padding-right:16px}
+  table{max-width:100%;display:block;overflow-x:auto}
+  .card,.item,.faq{max-width:100%;overflow-wrap:anywhere}
+}
 </style>
+<meta name="theme-color" content="#080d18">
+<meta property="og:title" content="Bitcoin Research | AhplaX">
+<meta property="og:description" content="Explore evidence-based crypto project research, Trust Intelligence, and transparent risk analysis with AhplaX.">
+<meta property="og:type" content="website">
 </head>
 
 <body>
