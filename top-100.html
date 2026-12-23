@@ -174,7 +174,6 @@ footer{border-top:1px solid #1d2940;padding:22px;text-align:center;color:#8190a7
        ctx.fillStyle="#aab6ca";ctx.fillText((coin.symbol||"").toUpperCase(),0,0);ctx.restore();
      }
    });
-   chartSummary=chartSummary||document.getElementById("chart-summary");
    chartSummary.textContent=coins.length+" assets · "+values.length+" values available · "+metricLabels[metric]+" · Hover a bar for details";
    chart.title="Top 100 assets: "+metricLabels[metric];
  }
