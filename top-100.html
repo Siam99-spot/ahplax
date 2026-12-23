@@ -28,7 +28,7 @@ button{padding:12px 18px;background:#168cff;color:#fff;border:0;border-radius:8p
 button:disabled{opacity:.6;cursor:wait}
 .summary{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#93a2b8;font-size:13px;margin:12px 0}
 .table-wrap{overflow-x:auto;border:1px solid #24344d;border-radius:11px;background:#101a2c}
-table{width:100%;border-collapse:collapse;min-width:800px}
+table{width:100%;border-collapse:collapse;min-width:1450px}
 th,td{text-align:right;padding:13px 15px;border-bottom:1px solid #24344d;font-size:13px;white-space:nowrap}
 th{background:#13213a;color:#8fc5ff;font-size:12px;letter-spacing:.3px}
 th:nth-child(2),td:nth-child(2){text-align:left}
@@ -74,8 +74,8 @@ footer{border-top:1px solid #1d2940;padding:22px;text-align:center;color:#8190a7
 <div class="summary"><span id="count">Loading market data…</span><span id="updated">Source: CoinPaprika API</span></div>
 <div class="table-wrap">
 <table>
-<thead><tr><th>Rank</th><th>Asset</th><th>Price (USD)</th><th>Market Cap</th><th>24h Volume</th><th>24h Change</th></tr></thead>
-<tbody id="coin-rows"><tr><td colspan="6" class="state">Loading top 100 market data…</td></tr></tbody>
+<thead><tr><th>Rank</th><th>Asset</th><th>Price (USD)</th><th>Market Cap</th><th>24h Volume</th><th>24h Change</th><th>7d Change</th><th>Circulating Supply</th><th>Total Supply</th><th>Max Supply</th><th>All-Time High</th></tr></thead>
+<tbody id="coin-rows"><tr><td colspan="11" class="state">Loading top 100 market data…</td></tr></tbody>
 </table>
 </div>
 <p class="muted" style="font-size:12px;margin-top:14px">Market prices are aggregated estimates and can differ between providers and exchanges. Data availability and update timing depend on the provider.</p>
@@ -94,7 +94,7 @@ footer{border-top:1px solid #1d2940;padding:22px;text-align:center;color:#8190a7
    if(value===null||value===undefined||!Number.isFinite(Number(value)))return "—";
    return new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:Number(value)<1?6:2}).format(Number(value));
  };
- const compact=value=>{
+ const quantity=value=>{\n   if(value===null||value===undefined||!Number.isFinite(Number(value)))return "—";\n   return new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:2}).format(Number(value));\n };\n const compact=value=>{
    if(value===null||value===undefined||!Number.isFinite(Number(value)))return "—";
    return "$"+new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:2}).format(Number(value));
  };
@@ -143,7 +143,7 @@ footer{border-top:1px solid #1d2940;padding:22px;text-align:center;color:#8190a7
      td.colSpan=6;tr.append(td);fragment.append(tr);
    }
    rows.append(fragment);
-   count.textContent=visible.length+" of "+coins.length+" coins shown · Ranked by market data provider";
+   count.textContent=visible.length+" of "+coins.length+" coins shown · Price, market cap, volume, changes, supply & ATH · Ranked by market data provider";
  }
  async function load(){
    refresh.disabled=true;refresh.textContent="Loading…";
