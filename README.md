@@ -15,6 +15,7 @@ Market figures are supplied by third-party providers, may be delayed or unavaila
 
 ### Exchange directory
 - `exchanges.html` — neutral directory of major centralized exchange brands and official website links; not a ranking or endorsement.
+- `tokenomics.html` — token supply, allocations, vesting and unlock research framework; Tokenomist is currently an external reference only, pending appropriate API display/redistribution licensing.
 
 ### Research and transparency
 - `dashboard.html` — research status and coverage summary.
