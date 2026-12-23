@@ -78,5 +78,48 @@ jobs:
 
           print(f"PASS: {len(pages)} HTML pages parsed and passed structural checks")
           print(f"PASS: {len(locations)} unique sitemap URLs point to existing files")
+          # Check every local href/src target and in-page fragment.
+          class LinkParser(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.ids = set()
+                  self.links = []
+              def handle_starttag(self, tag, attrs):
+                  values = dict(attrs)
+                  if values.get("id"):
+                      self.ids.add(values["id"])
+                  for key in ("href", "src"):
+                      if key in values:
+                          self.links.append(values[key])
+
+          parsed_pages = {}
+          for page in pages:
+              parser = LinkParser()
+              parser.feed(page.read_text(encoding="utf-8"))
+              parser.close()
+              parsed_pages[page.as_posix()] = parser
+
+          for page in pages:
+              for raw in parsed_pages[page.as_posix()].links:
+                  if not raw or raw.startswith(("http://", "https://", "//", "mailto:", "tel:", "javascript:", "data:")):
+                      continue
+                  parsed = urlparse(raw)
+                  target_name = parsed.path or page.as_posix()
+                  target = Path(target_name)
+                  if target_name in ("", "./"):
+                      target = page
+                  elif target.is_dir():
+                      target = target / "index.html"
+                  if not target.is_file():
+                      raise SystemExit(f"FAIL: broken local link in {page}: {raw}")
+                  if parsed.fragment and target.suffix.lower() == ".html":
+                      target_parser = parsed_pages.get(target.as_posix())
+                      if target_parser is None:
+                          target_parser = LinkParser()
+                          target_parser.feed(target.read_text(encoding="utf-8"))
+                      if parsed.fragment not in target_parser.ids:
+                          raise SystemExit(f"FAIL: missing fragment in {page}: {raw}")
+
+          print("PASS: local links, assets and HTML fragments resolve")
           print("PASS: robots.txt and shared stylesheet are present")
           PY
